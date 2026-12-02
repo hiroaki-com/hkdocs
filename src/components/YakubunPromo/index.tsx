@@ -4,7 +4,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import styles from './styles.module.css';
 
-// 訳文は英語→日本語の iPhone・iPad アプリなので、日本語ページの Mac には QR、iPhone・iPad には App Store バッジで案内する
+// 訳文は英語→日本語の iPhone・iPad アプリなので、日本語ページの Mac には QR と App Store バッジ、iPhone・iPad にはバッジだけで案内する
 type Campaign =
   | 'darts-result'
   | 'blog-apple-dev'
@@ -106,19 +106,18 @@ export default function YakubunPromo({
             <span className={styles.appMeta}>Safari 機能拡張・iPhone / iPad</span>
           </div>
         </div>
-        <strong className={styles.title}>英語のページを日本語で。セキュリティファーストの翻訳機。</strong>
+        <strong className={`${styles.title} ${styles.titleSmall}`}>英語のページを日本語で。セキュリティファーストの翻訳機。</strong>
         <span className={styles.desc}>
-          翻訳は端末で完結し、個人情報を取得しないプライベート設計。英語の情報収集や学習にも。iPhone・iPad 向けに配信中です。
+          翻訳は端末で完結し、個人情報を取得しないプライベート設計。英語の情報収集や学習にも。
         </span>
-        {device === 'mac' ? (
-          <a className={styles.link} href={appStoreUrl(`hkdocs-${slotKey}`)} target="_blank" rel="noopener noreferrer">
-            App Store で見る →
-          </a>
-        ) : (
-          <a className={styles.badge} href={appStoreUrl(`hkdocs-${slotKey}-ios`)} target="_blank" rel="noopener noreferrer">
-            <img src={badgeSrc} alt="App Store からダウンロード" height={40} />
-          </a>
-        )}
+        <a
+          className={styles.badge}
+          href={appStoreUrl(`hkdocs-${slotKey}${device === 'ios' ? '-ios' : ''}`)}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <img src={badgeSrc} alt="App Store からダウンロード" height={40} />
+        </a>
       </div>
       {device === 'mac' && (
         <img className={styles.qr} src={qrSrc} alt="App Store の「訳文」ページの QR コード" width={84} height={84} />

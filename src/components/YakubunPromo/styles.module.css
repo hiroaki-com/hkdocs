@@ -60,18 +60,17 @@
   line-height: 24px;
 }
 
+/* InterlinearPromo もこのファイルを使うため、訳文の長い見出しだけ別クラスで小さくする */
+.titleSmall {
+  font-size: 15px;
+  line-height: 22px;
+}
+
 .desc {
   margin-top: 6px;
   font-size: 13px;
   line-height: 21px;
   color: var(--ifm-color-emphasis-700);
-}
-
-.link {
-  margin-top: 10px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  line-height: 1.4;
 }
 
 .badge {
