@@ -4,6 +4,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
 import { ptsFor, labelFor, deepClone } from './_logic';
 import { fmt1, threeDartAvgLabel, ppdLabel, unthrownDarts } from './_stats';
+import AppPromo from './_AppPromo';
 import CalculatorNav from './_CalculatorNav';
 import StatsNote from './_StatsNote';
 import YakubunPromo from '@site/src/components/YakubunPromo';
@@ -620,6 +621,7 @@ export default function DartsCountUp() {
             onReset={handleReset} onSetMult={handleSetMult}
           />
         )}
+        <AppPromo page="countup" />
         <CalculatorNav current="countup" />
       </div>
     </Layout>
