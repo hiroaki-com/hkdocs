@@ -4,6 +4,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
 import { ptsFor, labelFor, deepClone } from './_logic';
 import { fmt1, threeDartAvgLabel, ppdLabel, first9Label, unthrownDarts } from './_stats';
+import AppPromo from './_AppPromo';
 import CalculatorNav from './_CalculatorNav';
 import StatsNote from './_StatsNote';
 import YakubunPromo from '@site/src/components/YakubunPromo';
@@ -731,6 +732,7 @@ export default function Darts01() {
             onReset={handleReset} onSetMult={handleSetMult}
           />
         )}
+        <AppPromo page="01" />
         <CalculatorNav current="01" />
       </div>
     </Layout>

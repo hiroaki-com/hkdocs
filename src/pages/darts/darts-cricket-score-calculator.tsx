@@ -3,6 +3,7 @@ import Layout from '@theme/Layout';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
 import { deepClone } from './_logic';
+import AppPromo from './_AppPromo';
 import CalculatorNav from './_CalculatorNav';
 import StatsNote from './_StatsNote';
 import YakubunPromo from '@site/src/components/YakubunPromo';
@@ -684,6 +685,7 @@ export default function DartsCricketPage() {
       <div className="darts-cricket-container">
         <h1 className="dc-h1">{t.h1}</h1>
         <DartsCricketApp t={t} />
+        <AppPromo page="cricket" />
         <CalculatorNav current="cricket" />
       </div>
     </Layout>

@@ -7,6 +7,7 @@ import Translate, { translate } from '@docusaurus/Translate';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import AppPromo from './_AppPromo';
 
 const GAME_CARDS = [
   {
@@ -125,17 +126,7 @@ export default function DartsTop(): JSX.Element {
               </Translate>
             </p>
 
-            <p
-              className="margin-bottom--lg"
-              style={{ fontWeight: 'bold' }}
-            >
-              <Translate id="page.darts-top.app.desc">
-                iPhone・iPad 用のアプリもあります。メドレー・2 対 2・記録と推移にも対応しています。
-              </Translate>{' '}
-              <Link to="/darts/app/">
-                <Translate id="page.darts-top.app.link">アプリについて詳しく</Translate>
-              </Link>
-            </p>
+            <AppPromo page="top" />
           </div>
         </div>
 
