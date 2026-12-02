@@ -94,8 +94,11 @@ In this article, we showed you how to customize your Mac's key-press behavior wi
 This tweak can significantly improve productivity, especially for developers who use editors like Vim or writers who frequently need to type repeating characters. Give it a try
 
 
+import InterlinearPromo from '@site/src/components/InterlinearPromo';
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+
+<InterlinearPromo campaign="key-repeat" />
 
 <ShareButtons />
 
