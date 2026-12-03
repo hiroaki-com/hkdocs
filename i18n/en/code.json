@@ -1139,6 +1139,14 @@
     "message": "Xinhua (新華社)",
     "description": "Title for Xinhua (新華社)"
   },
+  "news.site.int.ss.aeon.desc": {
+    "message": "Founded in London in 2012 by Paul and Brigid Hains. A digital magazine run by Aeon Media Group, an Australian non-profit, that publishes free long-form essays and videos on philosophy, science, psychology, society, and culture.",
+    "description": "Description for Aeon"
+  },
+  "news.site.int.ss.aeon.title": {
+    "message": "Aeon",
+    "description": "Title for Aeon"
+  },
   "news.site.int.ss.alltop.desc": {
     "message": "A news aggregator that compiles top news and blog posts on various topics.",
     "description": "Description for AllTop"
@@ -1234,6 +1242,14 @@
   "news.site.int.ss.propublica.title": {
     "message": "ProPublica",
     "description": "Title for ProPublica"
+  },
+  "news.site.int.ss.quanta.desc": {
+    "message": "Launched in the U.S. in 2012 by the Simons Foundation, this non-profit online science magazine is editorially independent. It offers free, in-depth coverage of basic research in mathematics, theoretical physics, computer science, and the life sciences.",
+    "description": "Description for Quanta Magazine"
+  },
+  "news.site.int.ss.quanta.title": {
+    "message": "Quanta Magazine",
+    "description": "Title for Quanta Magazine"
   },
   "news.site.int.ss.twittrend.desc": {
     "message": "Operated by CEEG Inc. A service that displays trends on X (formerly Twitter) by region and time period. Users can check real-time and past trends for major U.S. cities and various countries. Japanese and Korean versions are also available.",
@@ -1604,6 +1620,14 @@
   "news.site.int.ar.mesh.title": {
     "message": "MeSH",
     "description": "Title for MeSH"
+  },
+  "news.site.int.ar.nature.desc": {
+    "message": "A weekly multidisciplinary science journal launched in the U.K. in 1869 with astronomer Norman Lockyer as its first editor. Published by Springer Nature, it features peer-reviewed papers alongside science news and commentary.",
+    "description": "Description for Nature"
+  },
+  "news.site.int.ar.nature.title": {
+    "message": "Nature",
+    "description": "Title for Nature"
   },
   "news.site.int.ar.pubmed.desc": {
     "message": "World's largest database for medical and life sciences literature. Search peer-reviewed papers including MEDLINE.",
