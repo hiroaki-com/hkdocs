@@ -1,5 +1,6 @@
 import React, { JSX } from 'react';
 import Head from '@docusaurus/Head';
+import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import type { CalculatorId } from './_CalculatorNav';
@@ -37,6 +38,11 @@ export default function AppPromo({ page }: { page: 'top' | CalculatorId }): JSX.
           <img src={badgeSrc} alt="App Store からダウンロード" height={40} style={{ display: 'block' }} />
         )}
       </a>
+      <p style={{ margin: '0.5rem 0 0' }}>
+        <Link to="/darts/app/" target="_blank" rel="noopener noreferrer">
+          {en ? 'How to use the app and FAQ' : 'アプリの使い方・よくある質問'}
+        </Link>
+      </p>
     </aside>
   );
 }
