@@ -1259,14 +1259,6 @@
     "message": "Twittrend (US)",
     "description": "Title for Twittrend (US)"
   },
-  "news.site.int.ss.xarticles.desc": {
-    "message": "Operated by Abderahmane Hellal. A curated directory that collects long-form articles published on X (formerly Twitter), classified into numerous categories such as AI, technology, finance, and business. Articles can be searched and browsed by category or keyword.",
-    "description": "Description for Xarticl.es"
-  },
-  "news.site.int.ss.xarticles.title": {
-    "message": "Xarticl.es",
-    "description": "Title for Xarticl.es"
-  },
   "news.site.jp.ge.bi.desc": {
     "message": "The Japanese edition of the economic media founded in the U.S. in 2007 by Henry Blodget, operated by Mediagene Inc. It primarily targets millennials and delivers news on business, finance, and technology.",
     "description": "Description for Business Insider Japan"
@@ -1581,14 +1573,6 @@
     "message": "DOAJ",
     "description": "Title for DOAJ"
   },
-  "news.site.int.ar.elicit.desc": {
-    "message": "AI research assistant automates from paper search to summarization. Efficiently discover and analyze relevant papers for research questions.",
-    "description": "Description for Elicit"
-  },
-  "news.site.int.ar.elicit.title": {
-    "message": "Elicit",
-    "description": "Title for Elicit"
-  },
   "news.site.int.ar.ieee.desc": {
     "message": "A digital library that provides academic journals, papers, and technical standards in electrical engineering and CS published by IEEE.",
     "description": "Description for IEEE Xplore"
@@ -1613,14 +1597,6 @@
     "message": "medRxiv",
     "description": "Title for medRxiv"
   },
-  "news.site.int.ar.mesh.desc": {
-    "message": "Medical Subject Headings controlled vocabulary maintained by the National Library of Medicine. Hierarchically structured terms enhance literature search efficiency in PubMed and other databases.",
-    "description": "Description for MeSH"
-  },
-  "news.site.int.ar.mesh.title": {
-    "message": "MeSH",
-    "description": "Title for MeSH"
-  },
   "news.site.int.ar.nature.desc": {
     "message": "A weekly multidisciplinary science journal launched in the U.K. in 1869 with astronomer Norman Lockyer as its first editor. Published by Springer Nature, it features peer-reviewed papers alongside science news and commentary.",
     "description": "Description for Nature"
@@ -1629,6 +1605,14 @@
     "message": "Nature",
     "description": "Title for Nature"
   },
+  "news.site.int.ar.paperswithcode.desc": {
+    "message": "A revival of the site of the same name that Meta retired in 2025. Launched in 2026 by Niels Rogge of Hugging Face, which continues its development. Find trending AI papers along with code, datasets, and leaderboards.",
+    "description": "Description for Papers with Code"
+  },
+  "news.site.int.ar.paperswithcode.title": {
+    "message": "Papers with Code",
+    "description": "Title for Papers with Code"
+  },
   "news.site.int.ar.pubmed.desc": {
     "message": "World's largest database for medical and life sciences literature. Search peer-reviewed papers including MEDLINE.",
     "description": "Description for PubMed"
@@ -1636,14 +1620,6 @@
   "news.site.int.ar.pubmed.title": {
     "message": "PubMed",
     "description": "Title for PubMed"
-  },
-  "news.site.int.ar.researchrabbit.desc": {
-    "message": "A literature survey tool that visually explores related papers to foster new discoveries. Also known as the 'Spotify for Papers.'",
-    "description": "Description for ResearchRabbit"
-  },
-  "news.site.int.ar.researchrabbit.title": {
-    "message": "ResearchRabbit",
-    "description": "Title for ResearchRabbit"
   },
   "news.site.int.ar.scholar.desc": {
     "message": "A search engine that allows cross-searching of papers and books in all academic fields and tracks citation counts.",
@@ -1684,14 +1660,6 @@
   "news.site.int.ar.techrxiv.title": {
     "message": "TechRxiv",
     "description": "Title for TechRxiv"
-  },
-  "news.site.int.ar.thesaurus.desc": {
-    "message": "Search tool for medical controlled vocabulary and MeSH terms with direct links to related PubMed articles.",
-    "description": "Description for Thesaurus Browser"
-  },
-  "news.site.int.ar.thesaurus.title": {
-    "message": "Thesaurus Browser",
-    "description": "Title for Thesaurus Browser"
   },
   "links.site.ai.kaggle.desc": {
     "message": "The world's largest community for data science competitions, public datasets, and learning resources.",
