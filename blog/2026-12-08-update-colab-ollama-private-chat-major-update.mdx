@@ -1,0 +1,147 @@
+---
+title: "Ollama Colab Private Chat を大型アップデートしました（高速化・思考トグル・Web検索強化・安全性の見直し）"
+date: "2026-12-08"
+description: "T4での初回ロードを約78秒から約4秒に短縮するなどのパフォーマンス最適化に加え、思考（thinking）トグル、既定モデルの刷新、ddgsによるWeb検索の強化、Ollamaを外に公開しない構成への見直しなど、Ollama Colab Private Chat の大型アップデートの内容をまとめました。"
+authors: [hk]
+video_asset: "https://github.com/user-attachments/assets/c6e13476-5acc-4a16-ba42-b7dae86225f2"
+tags: [open-source, llm, google-colab]
+---
+
+import Admonition from '@theme/Admonition';
+import ShareButtons from '@site/src/components/ShareButtons';
+import GitHubStarLink from '@site/src/components/GitHubStarLink';
+
+<GitHubStarLink repo="hiroaki-com/colab-ollama-private-chat" />
+
+<div style={{ textAlign: 'center', marginBottom: '32px' }}>
+  <video
+    src="https://github.com/user-attachments/assets/c6e13476-5acc-4a16-ba42-b7dae86225f2"
+    aria-label="Chat Demo"
+    style={{ maxWidth: '100%' }}
+    autoPlay
+    loop
+    muted
+    controls
+    playsInline
+  />
+</div>
+
+[Ollama Colab Private Chat](https://github.com/hiroaki-com/colab-ollama-private-chat) を大型アップデートしました。T4 GPU での初回ロードを約78秒から約4秒に縮めたパフォーマンス最適化を中心に、チャットUIの整理、思考（thinking）トグルの追加、既定モデルの刷新、Web検索の強化、安全性と安定性の見直しまで、使い勝手と中身の両方に手を入れています。
+
+このツールのセットアップ手順や実装の解説は、[技術ドキュメント](/docs/tech/google-colab/google-colab-ollama-private-chat-for-local-llm/) で詳しくまとめています。
+
+{/* truncate */}
+
+### 主な変更点
+
+| 項目 | 変更内容 |
+|:---|:---|
+| パフォーマンス | T4 での初回ロードを約78秒→約4秒に短縮。プロンプトキャッシュの活用、検索とセットアップの待ち時間の削減 |
+| チャットUI | Inline の通信方式を1つにまとめ、Inline と Standalone の2モード構成に整理 |
+| 思考トグル | 思考（thinking）対応モデルで、思考の ON/OFF を切り替えられるように |
+| 既定モデル | `qwen3.5:4b` を既定とする4モデルに刷新 |
+| Web検索 | ddgs のメタ検索に変更。会話を踏まえたクエリ作成と自動の再検索を追加 |
+| 安全性 | Ollama を外部に公開せず、Standalone 用の API だけを公開する構成に |
+| 安定性 | インストールと Tunnel の自動再試行 |
+
+### パフォーマンス最適化
+
+今回の目玉は速度の改善です。「セルを実行してから話し始めるまで」と「質問してから答えが出始めるまで」の両方の待ち時間を削りました。
+
+| 改善 | 効果 |
+|:---|:---|
+| T4 で CUDA 12 版の Ollama を使う | 初回のモデルロードが **約78秒 → 約4秒**（生成速度は同じ） |
+| プロンプトキャッシュを活かす | 会話が続いても、答えが出始めるまでが遅くなりにくい |
+| 思考は既定で OFF | 思考対応モデルでも、考える時間を待たずにすぐ回答 |
+| 検索クエリの作成を短く打ち切る | Web検索を ON にしたときの待ち時間を削減 |
+| 検索結果のキャッシュ | 同じ質問のリトライでは、クエリ作成も検索も省略 |
+| ddgs を並行してインストール | Server セルの待ち時間を削減 |
+| 中断でソケットを直接切る | プロンプトの処理中でも、すぐに生成が止まる |
+
+**T4 での初回ロードを約78秒から約4秒に**
+
+T4（compute capability 7.5）では、Ollama が自動で選ぶ CUDA 13 版のライブラリに T4 向けのビルドが含まれていません。そのため初回のモデルロード時に約75秒の JIT コンパイルが走っていました。GPU の compute capability を調べて8未満なら、T4 向けのビルドを含む CUDA 12 版を `OLLAMA_LLM_LIBRARY` で指定するようにし、初回ロードを約78秒から約4秒に短縮しました。生成速度は変わりません。
+
+**プロンプトキャッシュを活かす**
+
+Web検索の結果を、システムプロンプトではなく最後のユーザーメッセージに入れるようにしました。システムプロンプトとそれまでの会話が毎回同じ内容になるため、Ollama がプロンプトのキャッシュを再利用できます。
+
+**細かな待ち時間の削減**
+
+- 思考対応モデルでも既定では `think: false` を送り、考える時間を待たずに回答させます
+- Web検索で使う検索クエリの書き換えは、出力を64トークンで打ち切ります。出力の上限なので、モデルの再ロードは起きません
+- 検索結果は質問と直前の会話をキーにして5分間キャッシュし、リトライではクエリの書き換えも検索も省きます
+- Web検索用の ddgs は Ollama のインストールと並行して入れ、すでに入っていれば飛ばします
+- 応答の表示中は Markdown の描画を100ミリ秒ごとにまとめ、長い回答でも画面が重くなりにくくしました
+- Inline モードの中断は接続そのものを切るため、最初のトークンが出る前でも Ollama の生成がすぐに止まります
+
+### チャットUIを2モードに整理
+
+これまで Inline モードには、Colab カーネルの内部通信を使う `Direct` と、Cloudflare Tunnel を経由する `Tunnel (Backup)` の2つの通信方式がありました。今回、チャット画面を Inline と Standalone で共通にし、違いは通信部分（Colab のカーネル呼び出しか、ブラウザからの fetch か）だけにしました。これに合わせて Tunnel (Backup) を廃止し、Inline はカーネル内部通信だけにしています。
+
+これで構成は「Colab のセル内で使う Inline」と「ブラウザの別タブや他の端末から使う Standalone」の2モードになり、どちらを選べばよいかで迷わなくなりました。
+
+### 思考（thinking）トグルを追加
+
+選択したモデルが思考に対応している場合、チャット画面に「🧠 思考」トグルが表示されるようになりました。
+
+- **OFF（既定）**：思考を省き、すぐに回答します
+- **ON**：回答の前にモデルが考える過程を折りたたみ欄に表示します。回答が始まると欄は自動で閉じ、クリックすれば再び開けます
+
+ON にすると考えるぶん応答は遅くなるので、普段は OFF のまま使い、込み入った質問のときだけ ON にする使い方を想定しています。会話履歴には回答だけが残り、思考の内容は次の質問には送られません。
+
+### 既定モデルを刷新
+
+`Model Registry` セルの既定のモデルリストを、T4 GPU で快適に動く軽量なチャット向けモデルに入れ替えました。
+
+| モデル | サイズ | 特徴 |
+|:---|:---:|:---|
+| `qwen3.5:4b` | 3.3 GB | 既定。日本語に強く、思考に対応 |
+| `gemma4:e4b` | 6.6 GB | Google 製。思考に対応 |
+| `nemotron-3-nano:4b` | 2.8 GB | NVIDIA 製の小型モデル |
+| `qwen3.5:0.8b` | 1.3 GB | 最軽量。動作確認向け |
+
+リストはこれまでどおりカンマ区切りで自由に書き換えられます。モデル名は [ollama.com/search](https://ollama.com/search) で確認できます。
+
+### Web検索を強化
+
+[4月に追加したWeb検索RAG](/blog/2026/04/02/update-colab-ollama-private-chat-web-search/) を、次の3点で強化しました。
+
+- **ddgs によるメタ検索**：DuckDuckGo 単体ではなく、ddgs を使って DuckDuckGo・Brave・Yahoo などを横断して検索するようにしました
+- **会話を踏まえたクエリ作成**：ローカルLLMが直前の会話を踏まえて検索クエリを作るようになりました。「それの価格は？」のような省略を含む質問でも、何を検索すべきかを会話から補います
+- **自動の再検索**：出典URLを含む結果が得られなかった場合は、検索エンジンを変えて自動で検索し直します
+
+Web検索は従来どおり、トグルで ON にしたときだけ動きます。外部の検索エンジンに送るのは検索クエリだけで、OFF（既定）のときは何も外部に送りません。
+
+### 安全性の見直し
+
+これまでは Ollama 本体のポートにも Cloudflare Tunnel を張っていました。この構成だと、URLを知った人がチャット以外の Ollama API（モデルの追加や削除など）まで呼び出せてしまいます。
+
+そこで Ollama は `localhost` だけで待ち受けるようにし、外部に公開するのは Standalone モード用の FastAPI（チャットと検索の2つのAPI）だけにしました。FastAPI も受け取った内容をそのまま Ollama に中継するのではなく、会話と思考の ON/OFF だけを受け付け、モデルはノートブックで選んだものに固定しています。
+
+あわせて、チャット画面が読み込む marked.js と DOMPurify はバージョンを固定し、SRI（Subresource Integrity）でファイルの改ざんを検知するようにしました。
+
+<Admonition type="warning" title="Standalone の URL は共有する相手に注意">
+  発行される URL には認証がありません。URL を知っている人は誰でもチャットと Web 検索を使えるため、共有する相手には注意してください。
+</Admonition>
+
+### 安定性の改善
+
+- **自動の再試行**：Ollama のインストールは最大3回、Cloudflare Tunnel の URL 取得は待ち時間を延ばしながら最大3回、セル内で自動的に再試行します。trycloudflare が混雑して URL を返さない場合（429など）でも、多くは再試行で回復します
+- **エラーの表示**：Ollama が応答の途中で返したエラーも、Inline・Standalone の両方で画面に表示するようにしました
+- **二重送信の防止**：回答や検索の途中で、続けて送信できないようにしました
+
+それでもセルが止まった場合の対処は、[技術ドキュメントの「うまく動かないとき」](/docs/tech/google-colab/google-colab-ollama-private-chat-for-local-llm/#troubleshooting) にまとめています。
+
+### 使い始める
+
+環境構築は不要です。以下の Colab リンクを開き、セルを上から順に実行してください。
+
+- Google Colab で実行する: [Ollama Colab Private Chat（日本語版）](https://colab.research.google.com/github/hiroaki-com/colab-ollama-private-chat/blob/main/ollama_colab_private_chat_ja.ipynb)
+- ソースコードを見る: [hiroaki-com/colab-ollama-private-chat on GitHub](https://github.com/hiroaki-com/colab-ollama-private-chat)
+
+フィードバックや Pull Request はいずれも歓迎します。
+
+<ShareButtons />
+
+<GitHubStarLink repo="hiroaki-com/colab-ollama-private-chat" />

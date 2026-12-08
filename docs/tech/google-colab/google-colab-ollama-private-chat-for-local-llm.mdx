@@ -3,7 +3,9 @@ title: OllamaとCloudflare TunnelでColabにプライベートLLMチャット環
 authors: [hk]
 video_asset: "https://github.com/user-attachments/assets/c6e13476-5acc-4a16-ba42-b7dae86225f2"
 tags: [llm, google-colab, python, privacy]
-description: "Google Colab と Cloudflare Tunnel で会話ログを外部に送らないプライベートな LLM チャット環境を構築するツールの紹介。セルを実行するだけで Ollama の最新モデルをチャットで利用できます。"
+description: "Google Colab と Cloudflare Tunnel で会話ログを外部に送らないプライベートな LLM チャット環境を構築するツールの紹介。セルを実行するだけで Ollama の最新モデルとチャットでき、Web 検索 RAG と思考モードにも対応しています。"
+last_update:
+  date: 2026-12-08
 ---
 
 import Admonition from '@theme/Admonition';
@@ -17,7 +19,7 @@ ChatGPTやClaudeのようなLLMサービスは便利ですが、業務上の機�
 
 そこで、Google ColabのGPUを使い、会話ログを一切外部に送らずに済むプライベートなLLMチャット環境をノートブック1つで完結させるツールを作りました。セルを上から順に実行するだけで、Ollamaサーバーの起動からチャットUIの表示まで、コードを書かずに使い始められます。
 
-このツールをリリースした際の紹介記事は [ブログ記事](/blog/2026/03/27/release-colab-ollama-private-chat/) にあります。
+このツールをリリースした際の紹介記事は [ブログ記事](/blog/2026/03/27/release-colab-ollama-private-chat/) にあります。2026年12月の大型アップデート（T4での高速化、思考トグル、Web検索の強化、安全性の見直しなど）の内容は [更新記事](/blog/2026/12/08/update-colab-ollama-private-chat-major-update/) にまとめています。
 
 {/* truncate */}
 
@@ -56,6 +58,8 @@ ChatGPTやClaudeのようなLLMサービスは便利ですが、業務上の機�
 
 主な特徴は3つです。完全無料・外部API非依存・Colabインスタンス内での完結推論によるプライバシー保護、ログを一切保存しないステートレス設計（ブラウザリロードで即時消去）、そして環境構築不要でサーバー起動からUI描画まで同一ノートブック内に収まっていること。
 
+チャット画面では、必要なときだけ使えるWeb検索（RAG）と、思考（thinking）対応モデルの思考のON/OFFをトグルで切り替えられます。外部に送るのは、Web検索をONにしたときの検索クエリだけです。なお、チャットUIの表示用にmarked.js・DOMPurify（cdnjs）とGoogle Fontsを読み込みます。
+
 チャットUIは2種類用意しています。Colabのセル出力内で動く `Inline モード` と、ブラウザの別タブで動く `Standalone モード` です。Standaloneモードは専用URLが発行されるため、スマートフォンなど他の端末からもアクセスできます。
 
 ### なぜこれを作ったのか
@@ -70,75 +74,59 @@ Google ColabにはT4 GPUが無料で使える環境があり、Ollamaはその�
 
 実装の中でこだわった点をいくつか紹介します。
 
-まず全体像として、3種類の通信ルートを整理しておきます。Inlineのダイレクト通信はColabカーネル内で完結するのに対し、StandaloneモードはFastAPIプロキシを経由してCloudflare Tunnelに流れるなど、モードによって経路が大きく異なります。
+まず全体像として、2種類の通信ルートを整理しておきます。InlineモードはColabカーネル内で完結するのに対し、StandaloneモードはCloudflare TunnelからFastAPIを経由してOllamaに届くなど、モードによって経路が大きく異なります。どちらのルートでも、Ollama本体（`localhost:11434`）は外部に公開していません。
 
 リクエストの流れ（Upstream）：
 
 ```mermaid
 flowchart LR
     subgraph UI_Layer ["Client UI Layer"]
-        UI_D[Colab Cell UI<br>Direct]
-        UI_T[Colab Cell UI<br>Tunnel]
+        UI_D[Colab Cell UI<br>Inline]
         UI_S[Standalone<br>Browser UI]
     end
-    subgraph Route_Direct ["1. Inline: Direct"]
+    subgraph Route_Direct ["1. Inline Mode"]
         Kernel[Python Kernel]
     end
-    subgraph Route_Tunnel ["2. Inline: Tunnel Backup"]
-        Edge_1[Cloudflare Edge]
-        CF_1[cloudflared]
-    end
-    subgraph Route_Standalone ["3. Standalone Mode"]
+    subgraph Route_Standalone ["2. Standalone Mode"]
         Edge_2[Cloudflare Edge]
         CF_2[cloudflared]
-        FastAPI[FastAPI Proxy 11435]
+        FastAPI[FastAPI 11435<br>/api/chat · /api/search]
     end
-    Ollama[Ollama Server<br>11434]
+    Ollama[Ollama Server<br>localhost:11434]
     UI_D -- "invokeFunction<br>(Colab RPC)" --> Kernel
     Kernel -- "HTTP POST" --> Ollama
-    UI_T -- "HTTPS fetch" --> Edge_1
-    Edge_1 --> CF_1
-    CF_1 -- "HTTP POST" --> Ollama
     UI_S -- "HTTPS fetch" --> Edge_2
     Edge_2 --> CF_2
     CF_2 --> FastAPI
-    FastAPI -- "Proxy POST" --> Ollama
+    FastAPI -- "HTTP POST" --> Ollama
 ```
 
 レスポンスの流れ（Downstream）：
 
 ```mermaid
 flowchart RL
-    Ollama[Ollama Server<br>11434]
-    subgraph Route_Direct ["1. Inline: Direct"]
-        Kernel["Python Kernel<br>(Job store / buffer)"]
+    Ollama[Ollama Server<br>localhost:11434]
+    subgraph Route_Direct ["1. Inline Mode"]
+        Kernel["Python Kernel<br>(Job store / chunks)"]
     end
-    subgraph Route_Tunnel ["2. Inline: Tunnel Backup"]
-        CF_1[cloudflared]
-        Edge_1[Cloudflare Edge]
-    end
-    subgraph Route_Standalone ["3. Standalone Mode"]
-        FastAPI["FastAPI Proxy 11435"]
+    subgraph Route_Standalone ["2. Standalone Mode"]
+        FastAPI["FastAPI 11435"]
         CF_2[cloudflared]
         Edge_2[Cloudflare Edge]
     end
     subgraph UI_Layer ["Client UI Layer"]
-        UI_D[Colab Cell UI<br>Direct]
-        UI_T[Colab Cell UI<br>Tunnel]
+        UI_D[Colab Cell UI<br>Inline]
         UI_S[Standalone<br>Browser UI]
     end
     Ollama -. "NDJSON stream" .-> Kernel
-    Kernel -. "Base64 delta + Status<br>(poll reply)" .-> UI_D
-    Ollama -. "NDJSON stream" .-> CF_1
-    CF_1 -. "Tunnel stream" .-> Edge_1
-    Edge_1 -. "ReadableStream chunk<br>(TextDecoder)" .-> UI_T
+    Kernel -. "JSON chunks<br>(poll reply)" .-> UI_D
     Ollama -. "NDJSON stream" .-> FastAPI
     FastAPI -. "StreamingResponse" .-> CF_2
     CF_2 -. "Tunnel stream" .-> Edge_2
     Edge_2 -. "ReadableStream chunk<br>(TextDecoder)" .-> UI_S
 ```
 
-Inline Directだけは `invokeFunction` を使ってColabカーネル経由でOllamaと通信し、レスポンスをbase64デルタとしてポーリングで返す独特な構成です。TunnelルートとスタンドアロンルートはどちらもCloudflare Tunnelを通しますが、後者はFastAPIがプロキシ層として挟まっています。この違いが後述するそれぞれの実装上の判断につながっています。
+Inlineモードは `invokeFunction` を使ってColabカーネル経由でOllamaと通信し、受け取ったチャンクをJSONとしてポーリングで返す独特な構成です。StandaloneモードはCloudflare Tunnelを通しますが、トンネルの先にあるのはFastAPIで、外部に公開するのはチャットと検索の2つのAPIだけです。この違いが後述するそれぞれの実装上の判断につながっています。
 
 - **ipywidgetsによるモデル選択UI**
 
@@ -159,116 +147,211 @@ Inline Directだけは `invokeFunction` を使ってColabカーネル経由でOl
 
     > **subprocess.Popen** はPythonから外部プロセスを非ブロッキングで起動するための標準ライブラリです。`subprocess.run` と異なり、プロセスの完了を待たずに次の処理へ進めるため、サーバープロセスのような常駐型プロセスの起動に適しています。
 
-    Ollamaサーバーは `subprocess.Popen` でバックグラウンド起動しています。起動後すぐに次の処理へ進み、ポーリングループで `/api/tags` エンドポイントへの疎通確認が取れるまで待機する設計にしました。これにより起動タイミングのずれによるエラーを防いでいます。
+    Ollamaサーバーは `subprocess.Popen` でバックグラウンド起動しています。起動後すぐに次の処理へ進み、ポーリングループで `/api/tags` エンドポイントへの疎通確認が取れるまで待機する設計にしました。これにより起動タイミングのずれによるエラーを防いでいます。接続先は `localhost` に限定し、Ollamaのポートは外部に公開しません。
+
+    また、Ollamaのインストールのように外部からのダウンロードを伴う処理は、一時的な失敗に備えて間隔を空けながら最大3回まで自動で再試行します。
 
     ```python
-    subprocess.Popen(
-        ["/usr/local/bin/ollama", "serve"],
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        env=os.environ
-    )
+    OLLAMA_URL = "http://localhost:11434"
+
+    subprocess.Popen(["ollama", "serve"], env=env,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     for _ in range(MAX_HEALTH_RETRIES):
         try:
-            if requests.get("http://0.0.0.0:11434/api/tags", timeout=HEALTH_CHECK_TIMEOUT).status_code == 200:
+            if requests.get(f"{OLLAMA_URL}/api/tags", timeout=HEALTH_CHECK_TIMEOUT).status_code == 200:
                 break
         except requests.exceptions.RequestException:
             pass
         time.sleep(0.4)
     ```
 
-- **Ollamaの環境変数によるメモリ最適化**
+- **Ollamaの環境変数によるメモリ最適化と高速化**
 
-    > **OLLAMA_FLASH_ATTENTION / OLLAMA_KV_CACHE_TYPE** はOllamaが参照する環境変数で、Transformerモデルの推論効率を制御します。Flash AttentionはAttention計算のメモリ効率を改善し、KVキャッシュの量子化（`q8_0`）はVRAM使用量を削減します。
+    > **OLLAMA_FLASH_ATTENTION / OLLAMA_KV_CACHE_TYPE** はOllamaが参照する環境変数で、Transformerモデルの推論効率を制御します。Flash AttentionはAttention計算のメモリ効率を改善し、KVキャッシュの量子化（`q8_0`）はVRAM使用量を削減します。**OLLAMA_LLM_LIBRARY** は、Ollamaが使うGPUライブラリ（CUDAのバージョンなど）を明示的に指定するための環境変数です。
 
     ColabのT4 GPUは16GBのVRAMを持ちますが、モデルのサイズによってはKVキャッシュが圧迫されます。`OLLAMA_FLASH_ATTENTION=1` と `OLLAMA_KV_CACHE_TYPE=q8_0` を設定することで、より大きなコンテキスト長を扱えるようになります。また、`OLLAMA_MAX_LOADED_MODELS=1` を指定して複数モデルの同時ロードによるVRAM枯渇を防いでいます。
 
+    T4ではもう1点、Ollamaが自動で選ぶCUDA 13版のライブラリにT4（compute capability 7.5）向けのビルドが含まれておらず、初回ロード時のJITコンパイルに約75秒かかっていました。GPUのcompute capabilityを調べて8未満なら、T4向けのビルドを含むCUDA 12版を `OLLAMA_LLM_LIBRARY` で指定し、この待ち時間をなくしています。
+
     ```python
-    os.environ['OLLAMA_FLASH_ATTENTION']   = '1'
-    os.environ['OLLAMA_KV_CACHE_TYPE']     = 'q8_0'
-    os.environ['OLLAMA_MAX_LOADED_MODELS'] = '1'
-    os.environ['OLLAMA_KEEP_ALIVE']        = '24h'
+    env = {**os.environ, "OLLAMA_KEEP_ALIVE": "24h", "OLLAMA_MAX_LOADED_MODELS": "1",
+           "OLLAMA_FLASH_ATTENTION": "1", "OLLAMA_KV_CACHE_TYPE": "q8_0"}
+
+    # T4 では CUDA 12 版を指定し、初回ロード時の JIT コンパイルを避ける
+    cc = subprocess.run(["nvidia-smi", "--query-gpu=compute_cap", "--format=csv,noheader"],
+                        capture_output=True, text=True).stdout.split()
+    if cc and float(cc[0]) < 8 and os.path.isdir("/usr/local/lib/ollama/cuda_v12"):
+        env["OLLAMA_LLM_LIBRARY"] = "cuda_v12"
     ```
+
+- **ddgsによるWeb検索RAG**
+
+    > **RAG（Retrieval-Augmented Generation）** は、外部から取得した情報をプロンプトに加えてLLMに回答させる手法です。**ddgs** はDuckDuckGo・Brave・Yahooなど複数の検索エンジンを横断して検索できるPythonのメタ検索ライブラリで、APIキーなしで使えます。
+
+    チャットUIの「🔍 Web検索」をONにすると、回答の前にWeb検索を行い、その結果をコンテキストとして付けてLLMに渡します。AIの応答には参照した出典リンクを表示します。検索クエリはユーザーの入力をそのまま使うのではなく、ローカルLLMが直前の会話を踏まえて「単独で意味が通る1行のクエリ」に書き換えます。「それの価格は？」のような省略を含む質問でも、何を検索すべきかを会話から補えます。
+
+    ddgsは検索サイトのボット対策の影響を受けやすく、エンジンによっては出典URLのない結果だけが返ることがあります。そこで、URLを含む結果が1件もなければエンジンを変えて1回だけ再検索するようにしました。結果は5分間キャッシュし、同じ質問のリトライでは検索し直しません。
+
+    ```python
+    def web_search(text, history):
+        cached = _cache_get(key)
+        if cached is not None:
+            return cached
+        query = _rewrite_query(text, history)     # 直前の会話を踏まえてクエリを書き換え
+        hits, err = _ddgs_text(query, "auto")
+        if not _has_url(hits):                    # 出典URLが取れなければエンジンを変えて再検索
+            retry, err2 = _ddgs_text(query, _NO_BRAVE)
+            if retry and (_has_url(retry) or not hits):
+                hits, err = retry, None
+        ...
+    ```
+
+    外部の検索エンジンに送るのは、書き換えた検索クエリだけです。Web検索がOFF（既定）のときは、何も外部に送りません。
 
 - **Cloudflare TunnelによるColabへの外部アクセス**
 
     > **Cloudflare Tunnel（cloudflared）** はCloudflareが提供するゼロトラストトンネリングツールです。ファイアウォールの内側にあるローカルポートを、アカウント登録もトークンも不要で一時的な公開URLとして外部に公開できます。ngrokの代替として使えますが、ngrokと異なりサインアップなしで利用できる点が特徴です。
 
-    ColabのランタイムはGoogle側のインフラ上で動いており、直接外部からアクセスする手段がありません。`cloudflared tunnel --url` コマンドで `localhost:11434` にトンネルを張り、`stderr` から `trycloudflare.com` のURLを正規表現で抽出することで外部アクセス用のエンドポイントを取得しています。このURLはStandaloneモードや他デバイスからのアクセスに使用します。
+    ColabのランタイムはGoogle側のインフラ上で動いており、直接外部からアクセスする手段がありません。`cloudflared tunnel --url` コマンドでトンネルを張り、`stderr` から `trycloudflare.com` のURLを正規表現で抽出することで外部アクセス用のエンドポイントを取得しています。
+
+    トンネルを張る先は、Ollama本体（11434）ではなくStandaloneモード用のFastAPI（11435）だけにしています。Ollamaのポートを直接公開すると、URLを知った人がモデルの追加や削除など、チャット以外のAPIまで呼び出せてしまうためです。
+
+    trycloudflareは混雑時に429などでURLを返さずに終了することがあるため、待ち時間を延ばしながら最大3回まで再試行します。URLの取得後も `stderr` を読み捨てるスレッドを動かし続けているのは、パイプが詰まってcloudflaredの書き込みが止まり、トンネルが固まるのを防ぐためです。
 
     ```python
-    cf_proc = subprocess.Popen(
-        ['cloudflared', 'tunnel', '--url', 'http://localhost:11434'],
-        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE
-    )
-    for line in iter(cf_proc.stderr.readline, b''):
-        m = re.search(r'https://[a-z0-9-]+\.trycloudflare\.com', line.decode())
-        if m:
-            public_url = m.group(0)
+    def _start_tunnel():
+        p = subprocess.Popen(
+            ["cloudflared", "tunnel", "--url", "http://localhost:11435"],
+            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+        )
+        for line in iter(p.stderr.readline, b""):
+            m = re.search(r"https://[a-z0-9-]+\.trycloudflare\.com", line.decode(errors="replace"))
+            if m:
+                return p, m.group(0)
+        p.wait()
+        return None, None
+
+    for i in range(3):
+        cf_proc, public_url = _start_tunnel()
+        if public_url:
             break
+        if i < 2:
+            time.sleep(10 * (i + 1))  # 10秒、20秒と待ち時間を延ばす
+
+    def _drain(f):
+        for _ in f:
+            pass
+    threading.Thread(target=_drain, args=(cf_proc.stderr,), daemon=True).start()
     ```
 
 - **google.colab.outputによるJavaScript–Pythonブリッジとストリーミング**
 
     > **google.colab.output.register_callback** はColab固有のAPIで、セル内のJavaScriptからPythonカーネルの関数を呼び出せるようにします。通常のJupyterではWebSocketベースのカーネル通信が必要ですが、Colabではこの仕組みで双方向通信を実現できます。
 
-    Inlineモードのストリーミングは、Python側でスレッドを使ってOllamaからチャンクを非同期受信しながら、JavaScriptからのポーリングで差分を返す設計にしました。`_stream_start` でスレッドを起動してジョブIDを返し、JavaScriptが一定間隔で `_stream_poll` を呼び出して未読部分のbase64エンコードされたバイト列を受け取ります。
+    Inlineモードのストリーミングは、Python側でスレッドを使ってOllamaからチャンクを受信しながら、JavaScriptからのポーリングで差分を返す設計にしました。`chat_start` でスレッドを起動してジョブIDを返し、JavaScriptが120ミリ秒間隔で `chat_poll` を呼び出して未読のチャンクを受け取ります。チャンクは `["t", 文字列]`（思考）か `["c", 文字列]`（回答）の形にして、思考と回答を区別して表示できるようにしています。
+
+    Ollamaへのリクエストに `requests` ではなく `http.client` を使っているのは、中断ボタンを押したときにソケットを直接切るためです。こうすると、応答ヘッダーが届く前（プロンプトの処理中）でもOllamaの生成をすぐに止められます。
 
     ```python
-    def _stream_start(model, messages, ctx):
+    def _chat_start(messages, think=None):
         job_id = uuid.uuid4().hex
-        _stream_jobs[job_id] = {'buf': b'', 'done': False, 'error': None, 'cancel': threading.Event()}
-        def _run():
-            with requests.post("http://localhost:11434/api/chat", json=payload, stream=True) as r:
-                for line in r.iter_lines():
-                    chunk = json.loads(line).get('message', {}).get('content', '')
-                    _stream_jobs[job_id]['buf'] += chunk.encode('utf-8')
-        threading.Thread(target=_run, daemon=True).start()
-        return job_id
+        job = _jobs[job_id] = {"chunks": [], "done": False, "error": None,
+                               "cancel": threading.Event(), "conn": None}
+        def run():
+            conn = job["conn"] = http.client.HTTPConnection("localhost", 11434, timeout=300)
+            conn.request("POST", "/api/chat", body=json.dumps({
+                "model": selected_model, "messages": messages, "stream": True,
+                **({} if think is None else {"think": think})}))
+            for line in conn.getresponse():
+                m = json.loads(line).get("message") or {}
+                if m.get("thinking"):
+                    job["chunks"].append(["t", m["thinking"]])
+                if m.get("content"):
+                    job["chunks"].append(["c", m["content"]])
+            job["done"] = True
+        threading.Thread(target=run, daemon=True).start()
+        return JSON({"job": job_id})
 
-    def _stream_poll(job_id, offset=0):
-        delta_bytes = _stream_jobs[job_id]['buf'][offset:]
-        buf_b64 = base64.b64encode(delta_bytes).decode()
-        return ('DONE' if is_done else 'WAIT') + '|' + buf_b64 + '|'
+    def _chat_poll(job_id, n):
+        job = _jobs[job_id]
+        done = job["done"]  # done を先に読み、最後のチャンクの取りこぼしを防ぐ
+        return JSON({"chunks": job["chunks"][n:], "done": done, "error": job["error"]})
 
-    output.register_callback("ollama_stream_start", _stream_start)
-    output.register_callback("ollama_stream_poll",  _stream_poll)
+    output.register_callback("chat_start",  _chat_start)
+    output.register_callback("chat_poll",   _chat_poll)
+    output.register_callback("chat_cancel", _chat_cancel)
     ```
 
-    JavaScriptからは `google.colab.kernel.invokeFunction("ollama_stream_start", ...)` で呼び出します。受け取ったbase64文字列をデコードしてチャットバブルに追記することでリアルタイムなストリーミング表示を実現しています。
+    JavaScriptからは `google.colab.kernel.invokeFunction` で呼び出します。Python側は `IPython.display.JSON` で返しているため、JavaScript側では `data['application/json']` からそのままオブジェクトとして受け取れます。
+
+    ```javascript
+    async function call(name, args) {
+      return (await google.colab.kernel.invokeFunction(name, args, {})).data['application/json'];
+    }
+
+    const { job } = await call('chat_start', [messages, think]);
+    let n = 0;
+    while (true) {
+      const r = await call('chat_poll', [job, n]);
+      n += r.chunks.length;
+      r.chunks.forEach(([kind, text]) => onDelta(kind, text));
+      if (r.done) break;
+      await new Promise(res => setTimeout(res, 120));
+    }
+    ```
 
 - **FastAPI + uvicornによるStandaloneモード**
 
     > **FastAPI** はPythonの非同期対応Webフレームワークです。**uvicorn** はASGIサーバーの実装で、FastAPIアプリケーションを実行するために使います。両者を組み合わせることで、ColabのPythonカーネル上に小さなWebサーバーを立ち上げることができます。
 
-    StandaloneモードではColabのセル出力に依存できないため、FastAPIアプリをuvicornで起動し、独立したHTMLページをホストする構成にしました。uvicornは `threading.Thread` でバックグラウンド起動し、Ollamaへのリクエストは `httpx` でプロキシしてStandaloneモードのフロントエンドに `StreamingResponse` で返しています。
+    StandaloneモードではColabのセル出力に依存できないため、FastAPIアプリをuvicornで起動し、独立したHTMLページをホストする構成にしました。uvicornは `threading.Thread` でバックグラウンド起動し、`/api/chat` ではOllamaの応答を `httpx` で受けて `StreamingResponse` でそのまま流しています。
+
+    リクエストの本文をそのままOllamaへ中継するのではなく、受け取るのは `messages` と `think` だけにし、モデル名はノートブックで選んだものに固定しています。Web検索も `/api/search` としてサーバー側で実行するため、Inlineモードと同じ検索処理を使い回せます。
 
     ```python
-    app = FastAPI()
+    _share_app = FastAPI()
 
-    @app.get("/", response_class=HTMLResponse)
-    async def index():
-        return _STANDALONE_UI_HTML
+    @_share_app.get("/")
+    async def _index():
+        return HTMLResponse(_page_html)
 
-    @app.post("/api/chat")
-    async def chat_proxy(request: Request):
-        body = await request.json()
-        async def generate():
-            async with httpx.AsyncClient(timeout=300) as client:
-                async with client.stream("POST", "http://localhost:11434/api/chat", json=body) as r:
+    @_share_app.post("/api/chat")
+    async def _chat(messages: list = Body(), think: bool | None = Body(None)):
+        async def _stream():
+            async with httpx.AsyncClient(timeout=300) as c:
+                async with c.stream("POST", f"{OLLAMA_URL}/api/chat",
+                                    json={"model": selected_model, "messages": messages, "stream": True,
+                                          **({} if think is None else {"think": think})}) as r:
                     async for chunk in r.aiter_bytes():
                         yield chunk
-        return StreamingResponse(generate(), media_type="application/x-ndjson")
+        return StreamingResponse(_stream(), media_type="application/x-ndjson")
+
+    @_share_app.post("/api/search")
+    async def _search(text: str = Body(), history: list = Body([])):
+        return await asyncio.to_thread(web_search, text, history)
 
     threading.Thread(
-        target=uvicorn.run,
-        kwargs={"app": app, "host": "0.0.0.0", "port": 11435},
-        daemon=True
+        target=lambda: uvicorn.run(_share_app, host="0.0.0.0", port=11435, log_level="error"),
+        daemon=True,
     ).start()
     ```
 
-    Cloudflare Tunnelのエンドポイントも別途 `localhost:11435` 向けに起動しており、発行されたURLにアクセスするだけでスマートフォンを含む任意のデバイスからチャットができます。
+    Cloudflare Tunnelで発行されたURLにアクセスするだけで、スマートフォンを含む任意のデバイスからチャットができます。
+
+- **思考（thinking）トグル**
+
+    > **思考（thinking）** は、回答の前にモデルが推論の過程を出力する機能です。Ollamaでは `/api/chat` に `think` パラメーターを渡すと、思考は `message.thinking`、回答は `message.content` に分かれて返ってきます。
+
+    選択したモデルが思考に対応しているかは、Serverセルで `/api/show` の `capabilities` を見て判定し、対応モデルのときだけチャットUIに「🧠 思考」トグルを表示します。既定はOFFで、思考を省いてすぐに回答させます。ONにすると思考の過程を折りたたみ欄に表示し、回答が始まると欄を自動で閉じます。非対応モデルには `think` パラメーター自体を付けずに送ります。
+
+    会話履歴には回答だけを残し、思考の内容は次の質問に送りません。
+
+    ```python
+    THINK_SUPPORTED = "thinking" in requests.post(
+        f"{OLLAMA_URL}/api/show", json={"model": selected_model}, timeout=10
+    ).json().get("capabilities", [])
+    ```
 
 - **marked.js + DOMPurifyによるMarkdownレンダリング**
 
@@ -286,11 +369,34 @@ Inline Directだけは `invokeFunction` を使ってColabカーネル経由でOl
 セルを上から順に実行するだけです。
 
 1. Model Registry: 使いたいモデル名をカンマ区切りで入力し、ラジオボタンで1つ選択します。モデル名は [ollama.com/search](https://ollama.com/search) で確認できます。
-2. Server: Ollamaのインストール、モデルのダウンロード、Cloudflare Tunnelの起動が自動で走ります。初回はモデルのダウンロードに数分かかります。
-3. Chat UI: `Inline`（セル内で動作）か `Standalone`（別タブ）のどちらかを実行してチャットを開始します。
+2. Server: Ollamaのインストール、モデルのダウンロードとVRAMへのロード、Web検索の準備が自動で走ります。初回はモデルのダウンロードに数分かかります。
+3. Chat UI: `Inline`（セル内で動作）か `Standalone`（別タブ）のどちらかを実行してチャットを開始します。Standaloneを実行すると、アクセス用のURLが発行されます。
 
-`num_ctx` パラメーターでコンテキスト長（デフォルト4096トークン）を調整できます。扱うモデルのサイズとVRAM使用量のバランスを見ながら変更してください。
+既定のモデルリストは、T4 GPUで快適に動く軽量なチャット向けモデルにしています。
 
+| モデル | サイズ | 特徴 |
+|:---|:---:|:---|
+| `qwen3.5:4b` | 3.3 GB | 既定。日本語に強く、思考に対応 |
+| `gemma4:e4b` | 6.6 GB | Google 製。思考に対応 |
+| `nemotron-3-nano:4b` | 2.8 GB | NVIDIA 製の小型モデル |
+| `qwen3.5:0.8b` | 1.3 GB | 最軽量。動作確認向け |
+
+`num_ctx` パラメーターでコンテキスト長（デフォルト8192トークン）を調整できます。Web検索の結果もコンテキストに入るため、扱うモデルのサイズとVRAM使用量のバランスを見ながら変更してください。Web検索の件数・本文の長さ・期間・地域は、`Server` セルのフォーム（`SEARCH_MAX_RESULTS` など）で変えられます。
+
+<Admonition type="warning" title="Standalone の URL は共有する相手に注意">
+  発行される URL には認証がありません。URL を知っている人は誰でもチャットと Web 検索を使えるため、共有する相手には注意してください。
+</Admonition>
+
+#### うまく動かないとき {/* #troubleshooting */}
+
+Ollamaのインストール（最大3回）とCloudflare TunnelのURL取得（待ち時間を延ばしながら最大3回）は、一時的な失敗であればセル内で自動的に再試行します。それでも止まった場合は、次を試してください。
+
+| 症状 | 対処 |
+|:---|:---|
+| `Ollama のインストールに失敗しました` | 少し待ってから `Ollama Server` セルを再実行します |
+| `Cloudflare Tunnel の URL 取得に失敗しました` | trycloudflare の混雑（429）が主な原因です。数分おいて `Chat UI — Standalone` セルを再実行します。急ぐ場合は Inline モードを使います |
+| Standalone の URL にすぐつながらない | DNS の反映に数秒〜数十秒かかることがあります。少し待ってから再読み込みします |
+| 再実行しても直らない | 「ランタイム」→「ランタイムを接続解除して削除」で環境を作り直し、上のセルから順に実行します |
 
 ### まとめ
 
@@ -314,5 +420,6 @@ Inline Directだけは `invokeFunction` を使ってColabカーネル経由でOl
 - [Google Colab](https://colab.research.google.com/)
 - [ipywidgets Documentation](https://ipywidgets.readthedocs.io/)
 - [FastAPI Documentation](https://fastapi.tiangolo.com/)
+- [ddgs](https://pypi.org/project/ddgs/)
 - [marked.js](https://marked.js.org/)
 - [DOMPurify](https://github.com/cure53/DOMPurify)
