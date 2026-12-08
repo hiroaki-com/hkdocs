@@ -1,0 +1,147 @@
+---
+title: "Major Update to Ollama Colab Private Chat: Faster Loading, Thinking Toggle, Better Web Search, and Security Hardening"
+date: "2026-12-08"
+description: "Performance work that cuts the first model load on a T4 from about 78 s to about 4 s, plus a thinking toggle, refreshed default models, ddgs-powered web search, and a setup that never exposes Ollama — here is what's new in Ollama Colab Private Chat."
+authors: [hk]
+video_asset: "https://github.com/user-attachments/assets/c6e13476-5acc-4a16-ba42-b7dae86225f2"
+tags: [open-source, llm, google-colab]
+---
+
+import Admonition from '@theme/Admonition';
+import ShareButtons from '@site/src/components/ShareButtons';
+import GitHubStarLink from '@site/src/components/GitHubStarLink';
+
+<GitHubStarLink repo="hiroaki-com/colab-ollama-private-chat" />
+
+<div style={{ textAlign: 'center', marginBottom: '32px' }}>
+  <video
+    src="https://github.com/user-attachments/assets/c6e13476-5acc-4a16-ba42-b7dae86225f2"
+    aria-label="Chat Demo"
+    style={{ maxWidth: '100%' }}
+    autoPlay
+    loop
+    muted
+    controls
+    playsInline
+  />
+</div>
+
+[Ollama Colab Private Chat](https://github.com/hiroaki-com/colab-ollama-private-chat) just got a major update. At its center is performance work that cuts the first model load on a T4 GPU from about 78 seconds to about 4 seconds. On top of that, the chat UI has been streamlined, a thinking toggle has been added, the default models have been refreshed, web search has been improved, and both security and stability have been reviewed.
+
+The setup steps and implementation details of this tool are explained in the [technical documentation](/en/docs/tech/google-colab/google-colab-ollama-private-chat-for-local-llm/).
+
+{/* truncate */}
+
+### What's New at a Glance
+
+| Area | Change |
+|:---|:---|
+| Performance | First model load on a T4 cut from ~78 s to ~4 s. Prompt cache reuse and shorter waits for search and setup |
+| Chat UI | Inline now has a single transport; the tool has two modes, Inline and Standalone |
+| Thinking toggle | Turn thinking on or off for models that support it |
+| Default models | Refreshed to four models, with `qwen3.5:4b` as the default |
+| Web search | Switched to ddgs metasearch, with conversation-aware queries and automatic re-search |
+| Security | Ollama is no longer exposed; only the Standalone APIs are published |
+| Stability | Automatic retries for the install and the tunnel |
+
+### Performance Optimization
+
+Speed is the headline of this release. Both waits got shorter: from running the cells to starting a chat, and from sending a question to seeing the answer begin.
+
+| Improvement | Effect |
+|:---|:---|
+| Use Ollama's CUDA 12 build on a T4 | First model load: **~78 s → ~4 s** (same generation speed) |
+| Make use of the prompt cache | Answers keep starting quickly as the conversation grows |
+| Thinking off by default | Thinking-capable models answer without the reasoning delay |
+| Cap the search query rewrite | Shorter wait when web search is on |
+| Cache search results | Retrying the same question skips both the rewrite and the search |
+| Install ddgs in parallel | Shorter wait in the Server cell |
+| Cancel by closing the socket | Generation stops right away, even during prompt processing |
+
+**First load on a T4: from ~78 s to ~4 s**
+
+On a T4 (compute capability 7.5), the CUDA 13 library that Ollama picks by default ships no build for that GPU, so the first model load spent about 75 seconds on JIT compilation. The notebook now checks the GPU's compute capability and, if it is below 8, selects the CUDA 12 library — which does include a T4 build — through `OLLAMA_LLM_LIBRARY`. The first load drops from about 78 seconds to about 4 seconds, with the same generation speed.
+
+**Making use of the prompt cache**
+
+Web search results now go into the last user message instead of the system prompt. Because the system prompt and the earlier turns stay identical from one request to the next, Ollama can reuse its prompt cache.
+
+**Trimming the smaller waits**
+
+- Thinking-capable models are sent `think: false` by default, so they answer without spending time on reasoning
+- The search query rewrite used by web search is capped at 64 output tokens. It is an output limit, not a load-time option, so it does not trigger a model reload
+- Search results are cached for 5 minutes, keyed by the question and the recent turns, so a retry skips both the query rewrite and the search
+- ddgs, used for web search, is installed in parallel with Ollama and skipped when already present
+- While a response streams in, Markdown rendering is batched every 100 ms, keeping the page responsive even for long answers
+- Cancelling in Inline mode closes the connection itself, so Ollama stops generating right away — even before the first token
+
+### Two Chat Modes, One UI
+
+Inline mode used to offer two transports: `Direct`, which uses Colab's internal kernel communication, and `Tunnel (Backup)`, which goes through Cloudflare Tunnel. In this release the chat UI is shared between Inline and Standalone, and the only difference is the transport (Colab kernel calls vs. `fetch` from the browser). Along with that change, Tunnel (Backup) has been removed, and Inline now uses kernel communication only.
+
+The tool now has two clear modes: Inline, used inside a Colab cell, and Standalone, used from a separate browser tab or another device. Choosing between them is simpler.
+
+### Thinking Toggle
+
+If the selected model supports thinking, a "🧠 Think" toggle now appears in the chat UI.
+
+- **OFF (default)**: The model skips thinking and answers right away
+- **ON**: The model's reasoning is shown in a collapsible section before the answer. The section closes automatically once the answer starts, and you can click to open it again
+
+Turning it on makes responses slower, so the idea is to leave it off most of the time and turn it on for harder questions. Only the answers are kept in the conversation history; the reasoning is not sent with the next question.
+
+### Refreshed Default Models
+
+The default model list in the `Model Registry` cell now consists of lightweight chat models that run comfortably on a T4 GPU.
+
+| Model | Size | Notes |
+|:---|:---:|:---|
+| `qwen3.5:4b` | 3.3 GB | Default. Strong multilingual support, thinking-capable |
+| `gemma4:e4b` | 6.6 GB | By Google. Thinking-capable |
+| `nemotron-3-nano:4b` | 2.8 GB | Compact model by NVIDIA |
+| `qwen3.5:0.8b` | 1.3 GB | Lightest. Good for quick checks |
+
+As before, you can freely edit the comma-separated list. Model names are listed at [ollama.com/search](https://ollama.com/search).
+
+### Better Web Search
+
+The [web search RAG added in April](/en/blog/2026/04/02/update-colab-ollama-private-chat-web-search/) has been improved in three ways.
+
+- **Metasearch with ddgs**: Instead of DuckDuckGo alone, searches now go through ddgs, which queries DuckDuckGo, Brave, Yahoo, and others
+- **Conversation-aware queries**: The local LLM now builds the search query from the recent conversation. Even a follow-up like "How much does it cost?" gets the missing subject filled in from context
+- **Automatic re-search**: If no result includes a source URL, the search is automatically retried with a different set of engines
+
+As before, web search runs only when you turn the toggle on. Only the search query is sent to external search engines, and nothing is sent when it is off (the default).
+
+### Security Hardening
+
+Previously, Cloudflare Tunnel was also pointed at Ollama's own port. With that setup, anyone who learned the URL could call Ollama APIs beyond chat, such as pulling or deleting models.
+
+Ollama now listens on `localhost` only, and the only thing published is the FastAPI server for Standalone mode (two APIs: chat and search). FastAPI does not forward requests to Ollama as-is either: it accepts only the conversation and the thinking on/off flag, and the model is fixed to the one selected in the notebook.
+
+In addition, the versions of marked.js and DOMPurify loaded by the chat UI are now pinned and verified with SRI (Subresource Integrity), so tampered files are rejected.
+
+<Admonition type="warning" title="Be careful who you share the Standalone URL with">
+  The issued URL has no authentication. Anyone who knows the URL can use the chat and web search, so share it only with people you trust.
+</Admonition>
+
+### Stability Improvements
+
+- **Automatic retries**: Inside the cell, the Ollama install is retried up to 3 times, and fetching the Cloudflare Tunnel URL is retried up to 3 times with a growing wait. Even when trycloudflare is congested and returns no URL (for example with a 429), a retry usually recovers
+- **Error display**: Errors that Ollama returns in the middle of a response are now shown in the UI in both Inline and Standalone modes
+- **No double submission**: You can no longer send another message while an answer or search is in progress
+
+If a cell still stops, see [Troubleshooting in the technical documentation](/en/docs/tech/google-colab/google-colab-ollama-private-chat-for-local-llm/#troubleshooting).
+
+### Get Started
+
+No environment setup is required. Open the Colab link below and run the cells from top to bottom.
+
+- Run on Google Colab: [Ollama Colab Private Chat (English)](https://colab.research.google.com/github/hiroaki-com/colab-ollama-private-chat/blob/main/ollama_colab_private_chat_en.ipynb)
+- View the source: [hiroaki-com/colab-ollama-private-chat on GitHub](https://github.com/hiroaki-com/colab-ollama-private-chat)
+
+Feedback and pull requests are always welcome.
+
+<ShareButtons />
+
+<GitHubStarLink repo="hiroaki-com/colab-ollama-private-chat" />
