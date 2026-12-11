@@ -130,13 +130,17 @@ V. 構成詳細: コンテナ化 (Docker)
         版範囲で`http-server`のみを`npm install`する (Docusaurus等のビルド専用
         パッケージを最終イメージに含めないため)。
       - 最終ステージ: `node:24.22.1-alpine`をベースに、`builder`ステージの
-        ビルド成果物 (`build`ディレクトリ) と`package.json`、`runtime-deps`ステージの
+        ビルド成果物 (`build`ディレクトリ) と`package.json`、`scripts/serve.js`、`runtime-deps`ステージの
         `node_modules` (`http-server`のみ) をコピー。
     - セキュリティ: 非rootユーザー (`node`)でアプリケーションを実行。
+    - セキュリティヘッダー: `scripts/serve.js` が全レスポンスに HSTS (`max-age=63072000`)・
+      `X-Content-Type-Options: nosniff`・`X-Frame-Options: DENY`・`Content-Security-Policy: frame-ancestors 'none'`・
+      `Permissions-Policy: camera=(), microphone=(), geolocation=()` を付与する
+      （`http-server` CLI と Cloud Run はいずれも任意のレスポンスヘッダーを設定できないため）。
     - ヘルスチェック: Dockerfileに明示的な`HEALTHCHECK`命令は設けず、Cloud Run側の
       標準ヘルスチェック (8080番ポートへの起動プローブ) に委ねる。
-    - 起動コマンド: `CMD ["node", "node_modules/http-server/bin/http-server", "./build", "--single", "--gzip", "--brotli", "-p", "8080"]`
-      で`http-server`を直接起動（`package.json`の`serve`スクリプトと同等・8080番で待受）。
+    - 起動コマンド: `CMD ["node", "scripts/serve.js"]` で`http-server`をAPI経由で直接起動
+      （`package.json`の`serve`スクリプトと同等・`PORT`未設定時は8080番で待受・SIGTERMで即時終了）。
       実行時に pnpm/Corepack を経由しない（pnpm 11 の実行前 deps 検証が lockfile 非搭載の
       本番イメージで自動 install を試み起動失敗するため。コールドスタート時の registry 依存も排除）。
 

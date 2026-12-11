@@ -52,16 +52,17 @@ COPY --from=builder --chown=node:node /app/build ./build
 # Copy the runtime-only node_modules (http-server) and package.json
 COPY --from=runtime-deps --chown=node:node /srv/node_modules ./node_modules
 COPY --from=builder --chown=node:node /app/package.json ./package.json
+COPY --from=builder --chown=node:node /app/scripts/serve.js ./scripts/serve.js
 # pnpm-lock.yaml is not strictly required in the final image if node_modules is fully populated
 # and no 'pnpm install' is run. Omitting can slightly reduce image size.
 
 # Expose application port
 EXPOSE 8080
 
-# Start http-server directly (no pnpm/corepack at runtime).
+# Start the server directly (no pnpm/corepack at runtime).
 # Rationale: pnpm 11's `pnpm run` verifies deps and auto-runs `pnpm install`
 # when pnpm-lock.yaml is absent (as in this image), crashing on the root-owned
 # /app (EACCES). Direct invocation also removes the cold-start dependency on
 # downloading pnpm from the npm registry via Corepack.
 # (equivalent to package.json "serve")
-CMD ["node", "node_modules/http-server/bin/http-server", "./build", "--single", "--gzip", "--brotli", "-p", "8080"]
+CMD ["node", "scripts/serve.js"]
