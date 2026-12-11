@@ -82,7 +82,7 @@ graph LR
 │   └── css/              # Custom CSS
 ├── static/               # Static assets (images, CMS config, etc.)
 │   └── admin/            # Decap CMS (Content Management System) configuration
-├── scripts/              # Pre-build scripts (e.g., video showcase generation)
+├── scripts/              # Pre-build and serving scripts (e.g., video showcase generation, serving with security headers)
 ├── spec/                 # System specifications
 ├── Dockerfile            # Dockerfile for production (Cloud Run)
 ├── Dockerfile.dev        # Dockerfile for development
@@ -170,7 +170,7 @@ Using Docker Compose is the recommended method for local development.
 -   **`pnpm build`**:
     Builds the static files for all languages into the `build/` directory.
 -   **`pnpm serve`**:
-    Serves the content of the `build/` directory for local preview (at `http://localhost:8080`).
+    Serves the content of the `build/` directory for local preview with the same security headers as production (at `http://localhost:8080`).
 -   **`pnpm typecheck`**:
     Runs the TypeScript type checker.
 -   **`pnpm clear`**:

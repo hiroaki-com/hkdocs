@@ -142,14 +142,19 @@ V. Configuration Details: Containerization (Docker)
         for `http-server` only, using the version range from `package.json` (so
         build-only packages such as Docusaurus stay out of the final image).
       - Final stage: Based on `node:24.22.1-alpine`, it copies the build artifacts
-        (`build` directory) and `package.json` from the `builder` stage, and
+        (`build` directory), `package.json` and `scripts/serve.js` from the `builder` stage, and
         `node_modules` (`http-server` only) from the `runtime-deps` stage.
     - Security: Runs the application as a non-root user (`node`).
+    - Security Headers: `scripts/serve.js` adds HSTS (`max-age=63072000`),
+      `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`,
+      `Content-Security-Policy: frame-ancestors 'none'` and
+      `Permissions-Policy: camera=(), microphone=(), geolocation=()` to every response
+      (neither the `http-server` CLI nor Cloud Run can set arbitrary response headers).
     - Health Check: The Dockerfile defines no explicit `HEALTHCHECK` instruction;
       it relies on Cloud Run's built-in health checking (a startup probe on port 8080).
-    - Start Command: `CMD ["node", "node_modules/http-server/bin/http-server",
-      "./build", "--single", "--gzip", "--brotli", "-p", "8080"]` — invokes `http-server` directly
-      (equivalent to the `serve` script in `package.json`, listening on port 8080).
+    - Start Command: `CMD ["node", "scripts/serve.js"]` — starts `http-server` directly through its API
+      (equivalent to the `serve` script in `package.json`, listening on `PORT` or 8080,
+      exiting immediately on SIGTERM).
       pnpm/Corepack are not used at runtime (pnpm 11's pre-run dependency check
       attempts an auto-install on the lockfile-less production image and crashes;
       direct invocation also removes the cold-start dependency on the npm registry).

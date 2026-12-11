@@ -82,7 +82,7 @@ graph LR
 │   └── css/              # カスタムCSS
 ├── static/               # 静的アセット (画像、CMS設定など)
 │   └── admin/            # Decap CMS（コンテンツ管理システム）の設定
-├── scripts/              # ビルド前処理スクリプト (動画ショーケース生成など)
+├── scripts/              # ビルド前処理・配信スクリプト (動画ショーケース生成、セキュリティヘッダー付き配信など)
 ├── spec/                 # システム仕様書
 ├── Dockerfile            # 本番環境用Dockerfile (Cloud Run)
 ├── Dockerfile.dev        # 開発環境用Dockerfile
@@ -170,7 +170,7 @@ graph LR
 -   **`pnpm build`**:
     全言語の静的ファイルを `build/` ディレクトリに生成します。
 -   **`pnpm serve`**:
-    `build/` ディレクトリの内容をローカルでプレビューします（`http://localhost:8080`）。
+    `build/` ディレクトリの内容を本番と同じセキュリティヘッダー付きでローカルプレビューします（`http://localhost:8080`）。
 -   **`pnpm typecheck`**:
     TypeScriptの型チェックを実行します。
 -   **`pnpm clear`**:
