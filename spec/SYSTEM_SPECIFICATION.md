@@ -305,5 +305,7 @@ IX. セキュリティと運用
   * 監視とコスト管理:
     - Cloud LoggingとCloud MonitoringでCloud Runのパフォーマンスとログを監視する。
     - Google Analytics (GA4) でユーザーのアクセス動向を分析する。
+      App Store へのリンクのクリックは `app_store_click` イベント（`link_url` 付き）として
+      送り、キーイベントにする（`src/clientModules/appStoreClick.ts`）。
     - Cloud Runの最小インスタンス数0、Artifact Registryのクリーンアップポリシー等を
       活用し、継続的なコスト最適化を行う。

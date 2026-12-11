@@ -68,6 +68,8 @@ const config: Config = {
 
   themes: ['@docusaurus/theme-mermaid'],
 
+  clientModules: ['./src/clientModules/appStoreClick.ts'],
+
   presets: [
     [
       'classic',

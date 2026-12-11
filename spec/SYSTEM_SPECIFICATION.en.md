@@ -349,5 +349,7 @@ IX. Security and Operations
     - Monitors Cloud Run performance and logs with Cloud Logging and
       Cloud Monitoring.
     - Analyzes user traffic trends with Google Analytics (GA4).
+      Clicks on App Store links are sent as an `app_store_click` event (with
+      `link_url`) and counted as a key event (`src/clientModules/appStoreClick.ts`).
     - Performs continuous cost optimization by leveraging features such as
       Cloud Run's minimum instance count of 0 and Artifact Registry's cleanup policy.
