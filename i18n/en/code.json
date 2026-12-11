@@ -766,6 +766,10 @@
   "homepage.features.news.title": {
     "message": "News"
   },
+  "news.category.technology-int": {
+    "message": "Technology",
+    "description": "Category title for international technology news"
+  },
   "news.page.description": {
     "message": "A curated list of news sites to help you keep up with domestic and international affairs and technology trends."
   },
@@ -1258,6 +1262,70 @@
   "news.site.int.ss.twittrend.title": {
     "message": "Twittrend (US)",
     "description": "Title for Twittrend (US)"
+  },
+  "news.site.int.ts.arstechnica.desc": {
+    "message": "Founded in the U.S. in 1998 by Ken Fisher and Jon Stokes. Operated by Condé Nast since 2008. Known for in-depth technical explainers and reviews covering technology, science, and policy.",
+    "description": "Description for Ars Technica"
+  },
+  "news.site.int.ts.arstechnica.title": {
+    "message": "Ars Technica",
+    "description": "Title for Ars Technica"
+  },
+  "news.site.int.ts.hackernews.desc": {
+    "message": "A social news site for technology and startups, launched by Y Combinator in 2007. Stories are chosen by user submissions and votes, and the comment threads host lively discussion.",
+    "description": "Description for Hacker News on the news page"
+  },
+  "news.site.int.ts.hackernews.title": {
+    "message": "Hacker News",
+    "description": "Title for Hacker News on the news page"
+  },
+  "news.site.int.ts.ieeespectrum.desc": {
+    "message": "Launched in 1964 as the flagship publication of the IEEE (Institute of Electrical and Electronics Engineers). Keeps the IEEE's more than 500,000 members informed of major trends in engineering, technology, and science. Has won multiple U.S. magazine awards.",
+    "description": "Description for IEEE Spectrum"
+  },
+  "news.site.int.ts.ieeespectrum.title": {
+    "message": "IEEE Spectrum",
+    "description": "Title for IEEE Spectrum"
+  },
+  "news.site.int.ts.infoq.desc": {
+    "message": "Founded in 2006 by Floyd Marinescu and others, operated by C4Media Inc. Delivers software development trends and best practices from a practitioner's perspective for senior developers, architects, and technical leaders. Publishes in multiple languages including English, Chinese, and Japanese, and hosts the QCon technology conference.",
+    "description": "Description for InfoQ"
+  },
+  "news.site.int.ts.infoq.title": {
+    "message": "InfoQ",
+    "description": "Title for InfoQ"
+  },
+  "news.site.int.ts.mit.desc": {
+    "message": "Founded and operated by the Massachusetts Institute of Technology (MIT) since 1899. One of the world's most authoritative technology magazines, analyzing the commercial, political, and social impacts of emerging technologies.",
+    "description": "Description for MIT Technology Review"
+  },
+  "news.site.int.ts.mit.title": {
+    "message": "MIT Technology Review",
+    "description": "Title for MIT Technology Review"
+  },
+  "news.site.int.ts.techcrunch.desc": {
+    "message": "Founded in the U.S. in 2005 by Michael Arrington and operated by the investment firm Regent since 2025. A leading media outlet reporting on startups and the technology industry, it hosts the large-scale conference 'Disrupt.'",
+    "description": "Description for TechCrunch"
+  },
+  "news.site.int.ts.techcrunch.title": {
+    "message": "TechCrunch",
+    "description": "Title for TechCrunch"
+  },
+  "news.site.int.ts.techmeme.desc": {
+    "message": "Founded in 2005 by Gabe Rivera. A highly influential aggregator that consolidates technology industry news using a combination of humans and algorithms.",
+    "description": "The description for Techmeme on the news page"
+  },
+  "news.site.int.ts.techmeme.title": {
+    "message": "Techmeme",
+    "description": "The title for Techmeme on the news page"
+  },
+  "news.site.int.ts.wired.desc": {
+    "message": "Founded in the U.S. in 1993 by Louis Rossetto and others, operated by Condé Nast. A media outlet that has influenced the world with its style of deeply exploring the impact of technology on culture, economy, and politics, and contemplating the future.",
+    "description": "Description for WIRED"
+  },
+  "news.site.int.ts.wired.title": {
+    "message": "WIRED",
+    "description": "Title for WIRED"
   },
   "news.site.jp.ge.bi.desc": {
     "message": "The Japanese edition of the economic media founded in the U.S. in 2007 by Henry Blodget, operated by Mediagene Inc. It primarily targets millennials and delivers news on business, finance, and technology.",
