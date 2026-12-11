@@ -133,6 +133,20 @@ const newsData: MajorCategoryData[] = [
         ],
       },
       {
+        id: 'int-technology',
+        title: { id: 'news.category.technology-int', message: 'テクノロジー' },
+        sites: [
+          { href: 'https://techcrunch.com/', title: { id: 'news.site.int.ts.techcrunch.title', message: 'TechCrunch' }, description: { id: 'news.site.int.ts.techcrunch.desc', message: '2005年にマイケル・アーリントンが米国で設立。2025年より投資会社Regentが運営。スタートアップとテクノロジー業界の動向を報じる代表的メディアで、大規模カンファレンス「Disrupt」を主催。' } },
+          { href: 'https://www.wired.com/', title: { id: 'news.site.int.ts.wired.title', message: 'WIRED' }, description: { id: 'news.site.int.ts.wired.desc', message: '1993年にルイス・ロゼットらが米国で創刊。コンデナスト社が運営。テクノロジーが文化、経済、政治に与える影響を深く探求し、未来を考察するスタイルで世界に影響を与えてきたメディア。' } },
+          { href: 'https://arstechnica.com/', title: { id: 'news.site.int.ts.arstechnica.title', message: 'Ars Technica' }, description: { id: 'news.site.int.ts.arstechnica.desc', message: '1998年にケン・フィッシャーとジョン・ストークスが米国で設立。2008年よりコンデナスト社が運営。テクノロジー、科学、政策分野の深掘りした技術解説記事やレビューで知られる。' } },
+          { href: 'https://www.technologyreview.com/', title: { id: 'news.site.int.ts.mit.title', message: 'MIT Technology Review' }, description: { id: 'news.site.int.ts.mit.desc', message: '1899年にマサチューセッツ工科大学(MIT)が創刊・運営。新興技術の商業的、政治的、社会的影響を分析する、世界で最も権威ある技術誌の一つ。' } },
+          { href: 'https://spectrum.ieee.org/', title: { id: 'news.site.int.ts.ieeespectrum.title', message: 'IEEE Spectrum' }, description: { id: 'news.site.int.ts.ieeespectrum.desc', message: '1964年にIEEE（電気電子学会）が創刊した旗艦誌。世界最大の技術専門家組織であるIEEEの50万人超の会員に向け、工学・技術・科学分野の主要な動向を伝える。米国雑誌賞を複数回受賞している。' } },
+          { href: 'https://www.infoq.com/', title: { id: 'news.site.int.ts.infoq.title', message: 'InfoQ' }, description: { id: 'news.site.int.ts.infoq.desc', message: '2006年にフロイド・マリネスクらが設立。C4Media Inc.が運営。シニア開発者、アーキテクト、技術リーダー向けに、ソフトウェア開発のトレンドやベストプラクティスを実践者視点で配信。英・中・日など多言語版を展開し、技術カンファレンス「QCon」を主催する。' } },
+          { href: 'https://www.techmeme.com/', title: { id: 'news.site.int.ts.techmeme.title', message: 'Techmeme' }, description: { id: 'news.site.int.ts.techmeme.desc', message: '2005年にGabe Riveraが設立。テクノロジー業界のニュースを人間とアルゴリズムを組み合わせて集約するアグリゲーター。' } },
+          { href: 'https://news.ycombinator.com/', title: { id: 'news.site.int.ts.hackernews.title', message: 'Hacker News' }, description: { id: 'news.site.int.ts.hackernews.desc', message: '2007年にY Combinatorが開始した、技術・スタートアップ系のソーシャルニュースサイト。利用者の投稿と投票で掲載記事が決まり、コメント欄での議論も活発。' } },
+        ],
+      },
+      {
         id: 'int-audio-podcast',
         title: { id: 'news.category.audio-podcast-int', message: '音声・ポッドキャスト' },
         sites: [
