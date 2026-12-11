@@ -1,4 +1,3 @@
-# .github/workflows/post-to-x.yml
 name: Post New Articles to X
 on:
   push:
