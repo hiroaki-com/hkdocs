@@ -11,7 +11,7 @@ description: Privacy Policy of Interlinear, an iPhone and iPad app and Safari ex
 
 # Interlinear Privacy Policy
 
-Last updated: December 6, 2026
+Last updated: December 25, 2026
 
 HKDOCS ("we") sets out below how user information is handled in Interlinear, an iPhone and iPad app and Safari extension (the "App").
 
@@ -31,7 +31,7 @@ The Safari extension makes no network connections. The download of translation l
 
 To improve the App, the app itself (not the Safari extension) uses the following two Firebase services provided by Google and sends information that does not identify you personally. It is never linked to an account or a name.
 
-- **Firebase Analytics (usage statistics)**: an app instance identifier (a value created for each device the App is installed on; it changes when the App is deleted), the app's screens and how far you got in Getting Started, the languages you chose to translate into and from, that the Pro section was shown, that the trial was obtained, that Pro was purchased, or that purchases were restored, the number of translations per day, per view (Lines, Para, Words, or Full), and per language pair, the device and OS type, and the approximate country or region estimated from the IP address. The content of the pages or text you translate is never sent.
+- **Firebase Analytics (usage statistics)**: an app instance identifier (a value created for each device the App is installed on; it changes when the App is deleted), the app's screens and how far you got in Getting Started, the languages you chose to translate into and from, that the Pro screen was opened (and from where), that Pro was purchased (and which plan), or that purchases were restored, the number of translations per day, per view (Lines, Para, Words, or Full), per language pair, and by free or Pro use, the number of times the free limit was reached per day, the device and OS type, and the approximate country or region estimated from the IP address. The content of the pages or text you translate is never sent.
 - **Firebase Crashlytics (crash reports)**: a record of when the App quits unexpectedly (where it happened, the device and OS type, the App's version, and so on).
 
 The information sent is stored on Google's servers, and we see only aggregated results and crash records. Analytics data is deleted according to the Google Analytics data retention setting (at most 14 months), and Crashlytics reports after a 90-day retention period. For how Google handles information, see [Google's Privacy Policy](https://policies.google.com/privacy) and [Firebase Privacy and Security](https://firebase.google.com/support/privacy).
@@ -41,10 +41,11 @@ You can stop usage statistics at any time by turning off "Share usage statistics
 ### 4. Information stored on the device
 
 - The languages to translate into and from are stored in an area on the device shared by the app and its Safari extension (an App Group).
-- The number of translations (only counts per day, view, and language pair; no page addresses or text) is stored in the same area until the app sends it as described in Section 3, and is deleted once sent. Counts older than 30 days are deleted without being sent.
+- The number of translations and of times the free limit was reached (only counts per day, view, language pair, and free or Pro use; no page addresses or text) is stored in the same area until the app sends it as described in Section 3, and is deleted once sent. Counts older than 30 days are deleted without being sent.
+- To count the pages you can translate for free, the date and time you first translated, the last date counted, and a random number for each page counted that day are stored in the same area. The random numbers are not made from page addresses or text and do not reveal which page it was.
 - Settings for the view, the size of the translated text, whether translations are hidden, whether the button is tucked away, whether to show the button, and the button's position are stored in the Safari extension's storage area.
 - Your choice about sending usage statistics is stored in the app.
-- To keep translating, the name of the site being translated (such as example.com) is held in the device's memory until you tap Exit or close the tab. It is cleared when Safari is quit.
+- To keep translating, the name of the site being translated (such as example.com) is held in the device's memory until you tap Exit or close the tab. The random number of the page, described above, is also held in memory until you close the tab, so that a reloaded page is not counted again. Both are cleared when Safari is quit.
 
 Except for the translation counts in Section 3, this information is never sent off the device. Deleting the App also deletes the saved settings.
 
@@ -52,11 +53,11 @@ Except for the translation counts in Section 3, this information is never sent o
 
 The App's Safari extension requests access to "All Websites" so that it can translate whichever page is being viewed. It reads page content only to display the translation on that page and to identify the page's language.
 
-### 6. Purchases and the trial
+### 6. Purchases
 
-In-app purchases for the App (the 7-day trial and Pro), including getting the trial, purchasing, restoring purchases, and redeeming codes, are handled by Apple's App Store. Payment information is handled by Apple, and we never receive it.
+In-app purchases for the App (the yearly and monthly Pro subscriptions and Pro Lifetime), including purchasing, renewing, canceling, restoring purchases, and redeeming codes, are handled by Apple's App Store. Payment information is handled by Apple, and we never receive it.
 
-To decide whether its features can be used, the App and its Safari extension read, on the device, the purchase records that Apple keeps on the device (when the trial was obtained and whether Pro is owned). These records are never sent off the device and are never stored. Only the fact that the trial was obtained, that Pro was purchased, or that purchases were restored is sent as usage statistics, as described in Section 3.
+To decide whether the App can be used without a page limit, the App and its Safari extension read, on the device, the purchase records that Apple keeps on the device (whether you have Pro). These records are never sent off the device and are never stored. Only the fact that Pro was purchased (and which plan) or that purchases were restored is sent as usage statistics, as described in Section 3.
 
 What we can see in App Store Connect is limited to aggregated figures provided by Apple, such as the number of sales. They contain no information that identifies individual users.
 
