@@ -1,0 +1,222 @@
+/* 色は、黒い節が黒と白だけ、明るい節は App Store の画像と同じ生成り・薄紅・墨。サイトの明暗の切り替えには合わせない */
+.page {
+  --ink: #1d1c1a;
+  --dim: #5f584f; /* 薄紅の丸に重なっても読める濃さ（4.8:1） */
+  --line: #dccfbc;
+  --paper: #fbf1e3;
+  --dot: #ffc9c2;
+  --on-dark: #c8c8c8;
+  --gap: 40px; /* 節の中の、説明と中身の間 */
+  --side: max(24px, calc((100vw - 1040px) / 2));
+  --mincho: 'Hiragino Mincho ProN', 'Noto Serif JP', 'Yu Mincho', serif;
+  position: relative;
+  overflow: clip;
+  background: var(--paper);
+  color: var(--ink);
+  color-scheme: light;
+  font-family: 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic', 'Meiryo', sans-serif;
+  font-size: 16px;
+  line-height: 1.85;
+}
+
+.page a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
+.page a:hover { text-decoration-thickness: 2px; }
+.page :is(a, button, ul):focus-visible { outline: 2px solid currentcolor; outline-offset: 4px; }
+.page :where(h1, h2, h3, p, ul) { margin: 0; padding: 0; }
+.page :where(h1, h2, h3) { color: inherit; font-family: inherit; }
+.page :where(ul) { list-style: none; }
+
+:is(.nav, .footer nav) a { text-decoration: none; }
+:is(.nav, .footer nav) a:hover { text-decoration: underline; }
+/* 短い文の最後の行に、1〜2 字だけを残さない */
+:is(.text, .maker, .free) { text-wrap: balance; }
+.terms { text-wrap: pretty; }
+
+/* 黒い節 */
+.hero, .dark, .footer { background: #000; color: #fff; }
+
+/* 画面に固定しない。固定すると、スクロールしたときに縦書きの見出しへ重なる */
+.nav {
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 64px;
+  padding: 0 var(--side);
+  color: #fff;
+  font-size: 14px;
+}
+.nav a { padding: 8px 0; white-space: nowrap; }
+.nav .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 16px; font-weight: 600; }
+.brand img { border-radius: 7px; }
+.nav .wideOnly { display: none; }
+
+/* 最初の画面: PR 動画のサムネイルと同じ、英語の銀河と日本語の銀河の間に縦書きの見出し */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+  padding-top: 76px;
+}
+.sky { position: absolute; inset: 0 0 170px; z-index: -1; }
+.sky img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
+/* 背景は暗くしない。読みやすさは、上のメニューと下の案内の際だけのぼかしと、見出しの字の影で取る */
+.sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / 0.5), transparent 72px), linear-gradient(transparent 82%, #000); }
+
+.headline {
+  flex: 1;
+  align-self: flex-end;
+  display: flex;
+  flex-direction: column;
+  margin: 0 calc(var(--side) - 8px) 16px 0;
+  writing-mode: vertical-rl;
+  font-family: var(--mincho);
+  font-size: clamp(24px, 5.2svh, 68px);
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: 0.06em;
+  text-shadow: 0 0 3px #000, 0 0 10px #000, 0 0 24px rgb(0 0 0 / 0.9);
+}
+.headline span { display: block; white-space: nowrap; }
+
+.lead { padding: 0 var(--side) 24px; }
+.tagline { font-size: clamp(15px, 4.3vw, 26px); font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.what { font-size: 14px; color: var(--on-dark); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 16px; }
+.badge { display: inline-block; line-height: 0; }
+.badge img { display: block; width: auto; height: 48px; }
+.play {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+.play:hover { text-decoration: underline; text-underline-offset: 0.25em; }
+.play small { display: block; font-size: 12px; color: var(--on-dark); }
+.free { margin-top: 14px; font-size: 12px; line-height: 1.7; color: var(--on-dark); }
+.qr { display: none; }
+
+.dialog { max-width: none; max-height: none; padding: 0; border: 0; background: none; text-align: center; }
+.dialog::backdrop { background: rgb(0 0 0 / 0.9); }
+.dialog video { display: block; width: auto; height: min(calc(100svh - 90px), 167vw); aspect-ratio: 9 / 16; margin: 0 auto; background: #000; }
+.dialog button {
+  margin-top: 12px;
+  padding: 10px 24px;
+  border: 1px solid #fff;
+  border-radius: 99px;
+  background: #000;
+  color: #fff;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* 節: 見出しと説明は中央、下に中身を 1 つ */
+.section { position: relative; padding: 72px var(--side); text-align: center; }
+/* App Store の画像と同じ、左右の端からはみ出す大きな丸。左の丸は上の節との境目にまたがる。
+   main を重なりの単位にして、丸を紙の色の上・すべての中身と黒い節の下に置く */
+.page main { isolation: isolate; overflow: clip; }
+.dotRight::before, .dotLeft::before { content: ''; position: absolute; z-index: -1; width: var(--d); aspect-ratio: 1; border-radius: 50%; background: var(--dot); --d: clamp(260px, 72vw, 560px); }
+.dotRight::before { top: calc(var(--d) * -0.12); right: calc(var(--d) * -0.5); }
+.dotLeft::before { top: calc(var(--d) * -0.4); left: calc(var(--d) * -0.5); }
+.section h2 {
+  font-family: var(--mincho);
+  font-size: clamp(27px, 7.2vw, 44px);
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+}
+.text { max-width: 36em; margin: 20px auto 0; color: var(--dim); }
+:is(.text, .safe, .maker) span { display: inline-block; }
+.dark .text { color: var(--on-dark); }
+
+.views {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(64vw, 260px);
+  gap: 24px;
+  margin: var(--gap) calc(var(--side) * -1) 0;
+  padding: 0 var(--side) 20px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--side);
+}
+.views li { scroll-snap-align: start; }
+.views img { display: block; width: 100%; height: auto; }
+.views h3 { margin-top: 18px; font-size: 17px; font-weight: 600; line-height: 1.6; }
+.views p { font-size: 14px; line-height: 1.7; color: var(--dim); }
+
+.voice { display: block; width: 100%; max-width: 402px; height: auto; margin: var(--gap) auto 0; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+
+.safe { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: var(--gap); text-align: left; }
+.safe li { padding: 20px 16px; border-radius: 16px; background: #1b1b1b; }
+.safe svg { display: block; }
+.safe h3 { margin-top: 16px; font-size: 15px; font-weight: 600; line-height: 1.5; }
+.safe p { margin-top: 6px; font-size: 12px; line-height: 1.7; color: #b5b5b5; }
+.cta { margin-top: var(--gap); }
+
+/* 料金: プランごとのカード。塗らずに線だけにして、紙の色と丸を透かす。どのプランも同じ見た目にする */
+.plans { display: grid; gap: 12px; margin-top: var(--gap); text-align: left; }
+.plans li { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 20px 22px; border: 1.5px solid var(--ink); border-radius: 24px; }
+.plans h3 { font-size: 15px; font-weight: 600; line-height: 1.6; }
+.price { font-size: 28px; font-weight: 600; line-height: 1.4; white-space: nowrap; }
+.price small { font-size: 13px; font-weight: 400; color: var(--dim); }
+.term { grid-column: 1 / -1; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; line-height: 1.8; color: var(--dim); }
+.maker { margin-top: 32px; font-size: 15px; }
+.terms { max-width: 62em; margin: 32px auto 0; padding-left: 1.2em; list-style: disc; font-size: 12px; line-height: 1.9; text-align: left; color: var(--dim); }
+
+.footer { padding: 80px var(--side) 48px; text-align: center; }
+.footer > img { border-radius: 16px; }
+.closing { margin: 24px 0 28px; font-family: var(--mincho); font-size: clamp(22px, 6vw, 34px); font-weight: 600; line-height: 1.6; letter-spacing: 0.04em; }
+.footer nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 28px; margin: 48px 0 24px; font-size: 13px; }
+.footer nav a { padding: 6px 0; }
+.footer small { display: block; max-width: 64em; margin: 0 auto; font-size: 11px; line-height: 1.9; color: #999; }
+
+/* 横長の画面だけ、見出しを右・案内を左下に置く。縦向きの iPad はスマホと同じ配置 */
+@media (min-width: 800px) and (orientation: landscape) {
+  .sky { inset: 0; }
+  .sky img { object-position: 50% 50%; }
+  .sky::after { background: linear-gradient(rgb(0 0 0 / 0.5), transparent 72px), radial-gradient(62% 62% at 0 100%, rgb(0 0 0 / 0.8), transparent); }
+  .headline {
+    position: absolute;
+    top: max(76px, 13svh);
+    left: 54%; /* 2 つの銀河の間。背後が最も暗い */
+    margin: 0;
+    transform: translateX(-50%);
+    font-size: clamp(24px, 7.2svh, 80px);
+  }
+  .lead { margin-top: auto; padding-bottom: 7svh; }
+  .tagline { font-size: clamp(22px, 3.4svh, 34px); }
+  .tagline span { display: block; }
+}
+
+@media (min-width: 800px) {
+  .page { --gap: 48px; }
+  .nav .wideOnly { display: block; }
+  .what { font-size: 15px; }
+  .section { padding-block: 112px; }
+  .views { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); margin: var(--gap) 0 0; padding: 0; overflow: visible; }
+  .narrowOnly { display: none; }
+  .safe { grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .safe li { padding: 28px 20px; }
+  .safe p { font-size: 13px; }
+  .plans { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .plans li { display: block; padding: 28px 22px; }
+  .price { font-size: 34px; }
+  .term { margin-top: 16px; padding-top: 16px; font-size: 13px; }
+}
+@media (min-width: 1000px) { .page .plans { grid-template-columns: repeat(4, 1fr); } }
+
+/* QR は、マウスで使うパソコンの広い画面だけに出す */
+@media (min-width: 800px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  .qr { display: flex; align-items: center; gap: 14px; margin-top: 22px; font-size: 12px; line-height: 1.8; color: var(--on-dark); }
+}
