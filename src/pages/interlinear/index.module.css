@@ -1,0 +1,84 @@
+/* 見た目は訳文の紹介ページ（../yakubun/index.module.css）をそのまま使い、ここには違う所だけを書く */
+
+/* 見出しは、明朝にあたる書体。欧文は端末のセリフ体を使う */
+.latin { --mincho: ui-serif, 'New York', Georgia, 'Times New Roman', serif; }
+.page:lang(ko) { --mincho: 'Noto Serif KR', AppleMyungjo, Batang, serif; word-break: keep-all; }
+.page:lang(zh-Hans) { --mincho: 'Noto Serif SC', 'Songti SC', SimSun, serif; }
+.page:lang(zh-Hant) { --mincho: 'Noto Serif TC', 'Songti TC', PMingLiU, serif; }
+.page:lang(th) { --mincho: 'Noto Serif Thai', Thonburi, serif; }
+/* 本文は、端末の言語に合う字を選ばせる（訳文の指定のままだと、漢字が日本の字体に、キリル文字が全角になる） */
+.page:not(:lang(ja), :lang(en)) { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; }
+/* タイ文字は字の間を空けず、上下の記号の分だけ行を広げる */
+.page:lang(th) :is(h1, h2, p) { letter-spacing: 0; }
+
+/* 最初の画面: 背景は 16 の言語の文字の輪（PR 動画の一場面）。見出しは横書きで、輪の上の空いた所に置く */
+h1.headline {
+  flex: 1;
+  margin: 0;
+  padding: 12px var(--side) 0;
+  font-family: var(--mincho);
+  font-size: min(9.4vw, 6svh);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 3px #000, 0 0 10px #000, 0 0 24px rgb(0 0 0 / 0.9);
+}
+.latin h1.headline { font-size: calc(min(11vw, 7svh) * var(--fit)); line-height: 1.15; letter-spacing: -0.01em; }
+.headline span { display: block; white-space: nowrap; }
+p.tagline { white-space: normal; }
+.tagline span { display: inline-block; }
+
+.pair { font-size: 12px; }
+/* 短い文の最後の行に、1 語だけを残さない */
+.page:not(:lang(ja)) p { text-wrap: balance; }
+
+/* 一覧と案内は、ほかの言語の字を出すので、ページの書体を使わない */
+.langs ul, .page .offer { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif; }
+
+/* その人の言語のページへの案内。後から出るので、上のメニューの下の空きに重ね、縦長の画面の見出しだけを下げる */
+.page .offer {
+  position: absolute;
+  z-index: 1;
+  top: 64px;
+  left: var(--side);
+  padding: 7px 18px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 99px;
+  background: rgb(0 0 0 / 0.72);
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.7;
+  text-decoration: none;
+}
+.offered h1.headline { padding-top: 52px; }
+/* 横向きのスマホは高さが足りないので、見出しを下げず、右の空きに置く */
+@media (max-height: 480px) {
+  .page .offer { right: var(--side); left: auto; }
+  .offered h1.headline { padding-top: 12px; }
+}
+
+/* 言語の切り替え */
+.langs summary { display: flex; align-items: center; gap: 6px; padding: 8px 0; list-style: none; cursor: pointer; }
+.langs summary::-webkit-details-marker { display: none; }
+.langs summary:focus-visible { outline: 2px solid currentcolor; outline-offset: 4px; }
+.langs ul {
+  position: absolute;
+  top: 56px;
+  right: var(--side);
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0 28px;
+  padding: 12px 22px;
+  border: 1px solid #444;
+  border-radius: 16px;
+  background: #111;
+}
+.langs li a { display: block; line-height: 1.6; }
+.langs a[aria-current] { font-weight: 600; text-decoration: underline; }
+
+/* 横長の画面では、輪は右に来るので、見出しを左下の案内のすぐ上に置く */
+@media (min-width: 800px) and (orientation: landscape) {
+  h1.headline { display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--side) 4svh; font-size: min(3.6vw, 7.4svh); }
+  .offered h1.headline { padding-top: 0; }
+  .latin h1.headline { font-size: calc(min(4.4vw, 9svh) * var(--fit)); }
+}

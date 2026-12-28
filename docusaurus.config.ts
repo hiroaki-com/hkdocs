@@ -2,6 +2,7 @@ import { themes as prismThemes } from 'prism-react-renderer';
 import type { Config } from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import type * as PluginContentBlog from '@docusaurus/plugin-content-blog';
+import { EXTRA, LANGS } from './src/pages/interlinear/_langs';
 
 // 数式表示のためのRemark/Rehypeプラグイン
 const math = require('remark-math');
@@ -128,6 +129,24 @@ const config: Config = {
   ],
 
   plugins: [
+    // Interlinear の紹介ページだけの 14 言語。i18n の locales に足すと、サイトの全ページがその言語でも作られるため、日本語のビルドにページとして足す
+    (context) => ({
+      name: 'interlinear-landing',
+      contentLoaded({ actions }) {
+        if (context.i18n.currentLocale !== 'ja') return;
+        for (const lang of EXTRA) {
+          const t = `src/pages/interlinear/_copy/${lang}.ts`;
+          actions.addRoute({
+            path: LANGS[lang].path,
+            exact: true,
+            component: '@site/src/pages/interlinear/_Landing.tsx',
+            modules: { t: `@site/${t}` },
+            props: { lang },
+            metadata: { sourceFilePath: t },
+          });
+        }
+      },
+    }),
     [
       '@docusaurus/plugin-client-redirects',
       {
