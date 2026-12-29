@@ -122,7 +122,7 @@ export default function YakubunLanding(): JSX.Element {
   const img = useBaseUrl('/img/yakubun-');
 
   return (
-    <div className={styles.page}>
+    <div className={`${styles.page} ${styles.day}`}>
       <Head>
         <title>{TITLE}</title>
         <meta name="description" content={DESCRIPTION} />
@@ -147,8 +147,8 @@ export default function YakubunLanding(): JSX.Element {
 
       <header id="top" className={styles.hero}>
         <picture className={styles.sky}>
-          <source media="(min-width: 800px) and (orientation: landscape)" srcSet={`${img}lp-hero-wide.webp`} />
-          <img src={`${img}lp-hero-tall.webp`} alt="" fetchPriority="high" />
+          <source media="(min-width: 800px) and (orientation: landscape)" srcSet={`${img}lp-sakura-wide.webp`} />
+          <img src={`${img}lp-sakura-tall.webp`} alt="" fetchPriority="high" />
         </picture>
         <h1 className={styles.headline}>
           <Phrases words={CATCHPHRASE} />

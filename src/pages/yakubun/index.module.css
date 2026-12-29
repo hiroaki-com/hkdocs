@@ -53,7 +53,7 @@
 .brand img { border-radius: 7px; }
 .nav .wideOnly { display: none; }
 
-/* 最初の画面: PR 動画のサムネイルと同じ、英語の銀河と日本語の銀河の間に縦書きの見出し */
+/* 最初の画面。既定は黒（Interlinear の紹介ページも使う）で、訳文は下の .day で明るくする */
 .hero {
   position: relative;
   isolation: isolate;
@@ -67,6 +67,12 @@
 /* 背景は暗くしない。読みやすさは、上のメニューと下の案内の際だけのぼかしと、見出しの字の影で取る */
 .sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / 0.5), transparent 72px), linear-gradient(transparent 82%, #000); }
 
+/* 訳文: PR 動画の後半と同じ、薄紅の丸を英語と日本語の輪が回る絵。縦書きの見出しは、いちばん静かな丸の上に置く */
+.day .nav { color: var(--ink); }
+.day .hero { --on-dark: var(--dim); background: var(--paper); color: var(--ink); }
+/* 案内の字の後ろだけ、絵を紙の色へ消す */
+.day .sky::after { background: linear-gradient(rgb(251 241 227 / 0.85), transparent 84px), linear-gradient(transparent 66%, var(--paper) 90%); }
+
 .headline {
   flex: 1;
   align-self: flex-end;
@@ -79,7 +85,7 @@
   font-weight: 600;
   line-height: 1.7;
   letter-spacing: 0.06em;
-  text-shadow: 0 0 3px #000, 0 0 10px #000, 0 0 24px rgb(0 0 0 / 0.9);
+  text-shadow: 0 0 4px var(--dot), 0 0 12px var(--dot);
 }
 .headline span { display: block; white-space: nowrap; }
 
@@ -186,10 +192,11 @@
   .sky { inset: 0; }
   .sky img { object-position: 50% 50%; }
   .sky::after { background: linear-gradient(rgb(0 0 0 / 0.5), transparent 72px), radial-gradient(62% 62% at 0 100%, rgb(0 0 0 / 0.8), transparent); }
+  .day .sky::after { background: linear-gradient(rgb(251 241 227 / 0.85), transparent 84px), radial-gradient(min(58vw, 560px) 92% at var(--side) 100%, var(--paper) 52%, transparent); }
   .headline {
     position: absolute;
     top: max(76px, 13svh);
-    left: 54%; /* 2 つの銀河の間。背後が最も暗い */
+    left: 54%; /* 絵の丸の中心 */
     margin: 0;
     transform: translateX(-50%);
     font-size: clamp(24px, 7.2svh, 80px);
