@@ -1,6 +1,16 @@
 {
   "ja": [
     {
+      "title": "原文の一番近くに、訳文を。英語のサイトを対訳で読む Safari 機能拡張「訳文」",
+      "url": "/yakubun/",
+      "video_asset": "/video/yakubun-lp-promo.mp4"
+    },
+    {
+      "title": "原文のすぐそばに、訳を。16 の言語の対訳で読む Safari 機能拡張「Interlinear」",
+      "url": "/interlinear/",
+      "video_asset": "/video/interlinear-lp-promo.mp4"
+    },
+    {
       "title": "Ollama Colab Private Chat を大型アップデートしました（高速化・思考トグル・Web検索強化・安全性の見直し）",
       "url": "/blog/2026/12/08/update-colab-ollama-private-chat-major-update",
       "video_asset": "https://github.com/user-attachments/assets/c6e13476-5acc-4a16-ba42-b7dae86225f2"
@@ -52,6 +62,11 @@
     }
   ],
   "en": [
+    {
+      "title": "Both languages on one page. Interlinear, a Bilingual Web Translator for Safari on iPhone and iPad",
+      "url": "/interlinear/",
+      "video_asset": "/video/interlinear-lp-promo.mp4"
+    },
     {
       "title": "Major Update to Ollama Colab Private Chat: Faster Loading, Thinking Toggle, Better Web Search, and Security Hardening",
       "url": "/blog/2026/12/08/update-colab-ollama-private-chat-major-update",

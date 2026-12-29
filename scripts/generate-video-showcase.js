@@ -16,6 +16,32 @@ const DOCS_DIRS = {
 const OUTPUT_FILE = path.join(__dirname, '../src/data/video-showcase.json');
 
 /**
+ * Landing pages have no frontmatter, so they are listed here and shown before the articles.
+ * Yakubun is ja only: /en/yakubun/ redirects to the support page.
+ */
+const LANDING_ITEMS = {
+  ja: [
+    {
+      title: '原文の一番近くに、訳文を。英語のサイトを対訳で読む Safari 機能拡張「訳文」',
+      url: '/yakubun/',
+      video_asset: '/video/yakubun-lp-promo.mp4',
+    },
+    {
+      title: '原文のすぐそばに、訳を。16 の言語の対訳で読む Safari 機能拡張「Interlinear」',
+      url: '/interlinear/',
+      video_asset: '/video/interlinear-lp-promo.mp4',
+    },
+  ],
+  en: [
+    {
+      title: 'Both languages on one page. Interlinear, a Bilingual Web Translator for Safari on iPhone and iPad',
+      url: '/interlinear/',
+      video_asset: '/video/interlinear-lp-promo.mp4',
+    },
+  ],
+};
+
+/**
  * Derive the Docusaurus blog post URL from filename and frontmatter.
  * Default pattern: YYYY-MM-DD-slug.md → /blog/YYYY/MM/DD/slug
  * Frontmatter `slug` field takes precedence.
@@ -91,9 +117,10 @@ const result = {};
 let totalItems = 0;
 
 for (const locale of Object.keys(BLOG_DIRS)) {
-  const items = [...parseBlogItems(BLOG_DIRS[locale]), ...parseDocsItems(DOCS_DIRS[locale])]
+  const articles = [...parseBlogItems(BLOG_DIRS[locale]), ...parseDocsItems(DOCS_DIRS[locale])]
     .sort((a, b) => b._date.localeCompare(a._date) || b.url.localeCompare(a.url))
     .map(({ _date, ...item }) => item); // strip internal sort key
+  const items = [...LANDING_ITEMS[locale], ...articles];
 
   result[locale] = items;
   totalItems += items.length;
