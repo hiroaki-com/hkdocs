@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>訳文 - App Store を開きます</title>
+<!--
+  紙のチラシの QR の行き先。/f/?a のように、? の後ろの英数字でチラシの種類を分ける。
+  紙は刷り直せないので、この URL は消さない。行き先を変えるときは、下の go() の中だけを変える。
+-->
+<script>
+  var code = (/^\?([a-z0-9]{1,8})(?:[&=]|$)/.exec(location.search) || [])[1] || 'none';
+  var utm = '?utm_source=posting&utm_medium=flyer&utm_campaign=202701&utm_content=' + code;
+  var store = 'https://apps.apple.com/jp/app/apple-store/id6827465815?pt=129688386&mt=8&ct=posting-202701-' + code;
+  // iPadOS の Safari は Macintosh を名乗るので、タッチ点数で Mac と見分ける
+  var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+  if (!ios) {
+    // アプリを入れられない端末は紹介ページへ。訪問は、そちらの GA4 が utm で数える
+    location.replace('/yakubun/' + utm);
+  } else {
+    var gone = false;
+    var go = function () {
+      if (gone) return;
+      gone = true;
+      location.replace(store);
+    };
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { dataLayer.push(arguments); };
+    gtag('js', new Date());
+    gtag('config', 'G-NKX9CMSK0S', { send_page_view: false });
+    gtag('event', 'page_view', { page_location: location.origin + '/f/' + utm, event_callback: go });
+    // 計測が届かない・止められている時も、必ず進む
+    setTimeout(go, 1200);
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-NKX9CMSK0S';
+    document.head.appendChild(s);
+  }
+</script>
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;box-sizing:border-box;text-align:center;font:16px/1.8 -apple-system,"Hiragino Sans",sans-serif;color:#222;background:#fbf7f1}
+  h1{margin:0;font-size:22px}p{margin:0}a{color:#222}
+</style>
+</head>
+<body>
+<h1>訳文</h1>
+<p>App Store を開きます。<br>開かないときは、下のボタンを押してください。</p>
+<a id="store" href="https://apps.apple.com/jp/app/apple-store/id6827465815?pt=129688386&amp;mt=8&amp;ct=posting-202701"><img src="/img/yakubun-app-store-badge-ja.svg" alt="App Store からダウンロード" width="164" height="60"></a>
+<p><a href="/yakubun/">訳文について</a></p>
+<script>document.getElementById('store').href = store;</script>
+</body>
+</html>
