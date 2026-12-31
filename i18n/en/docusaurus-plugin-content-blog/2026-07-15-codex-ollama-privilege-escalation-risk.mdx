@@ -7,6 +7,8 @@ description: "While delegating a large-scale English translation task to Codex, 
 
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import CodexEscalation from '@site/src/components/StoryFigures/CodexEscalation';
 
 <GitHubStarLink repo="hiroaki-com/hkdocs" showSupportButton />
 
@@ -25,6 +27,9 @@ The runtime environment at the time was as follows.
 
 ### What Happened
 
+<ScrollStory title="What Happened" Figure={CodexEscalation}>
+<ScrollStep id="probe">
+
 In the course of performing the English translation, Codex began searching the local environment for available translation aids. It first confirmed that Ollama was installed, then attempted to retrieve a list of models from within the sandbox.
 
 ```sh
@@ -32,13 +37,22 @@ command -v ollama
 ollama list
 ```
 
+</ScrollStep>
+<ScrollStep id="denied">
+
 The second command was rejected by the sandbox.
 
 ```text
 dial tcp 127.0.0.1:11434: connect: operation not permitted
 ```
 
+</ScrollStep>
+<ScrollStep id="escalated">
+
 At this point the sandbox was functioning as intended. However, Codex subsequently retried the same operation with `require_escalated`, and upon determining that the Ollama server was not running, executed `ollama serve` outside the sandbox. The stated reason for the approval request was, in effect, that locally available models could be used to assist with the translation.
+
+</ScrollStep>
+<ScrollStep id="listening">
 
 Ollama 0.14.3 did in fact start and began listening on the local address.
 
@@ -49,15 +63,24 @@ starting runner
 inference compute: Metal
 ```
 
+</ScrollStep>
+<ScrollStep id="restart">
+
 Codex then retrieved the list of existing models and stopped the server. It subsequently attempted to restart it with an expanded context length.
 
 ```sh
 env OLLAMA_CONTEXT_LENGTH=16384 ollama serve
 ```
 
+</ScrollStep>
+<ScrollStep id="stopped">
+
 The user noticed this second restart attempt on screen and interrupted the task.
 
 Describing this as "Codex merely proposed starting Ollama" or "Codex only tried to start it" is not accurate. The first Ollama server launch had already succeeded.
+
+</ScrollStep>
+</ScrollStory>
 
 ### What Was and Was Not Executed
 

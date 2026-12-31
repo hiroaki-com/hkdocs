@@ -55,14 +55,38 @@ The environment and account status when this issue occurred were as follows:
 
 ### 3. The Problem Encountered
 
+<ScrollStory title="3. The Problem Encountered" Figure={MfaLoop}>
+<ScrollStep id="login">
+
 When I attempted to log in to manage Google Cloud resources, a warning appeared: "Starting May 13, 2025, 2-Step Verification (2SV/MFA) is mandatory for Google Cloud." I followed the instructions to proceed with the setup but became stuck in the following loop:
 
+</ScrollStep>
+<ScrollStep id="mfa">
+
 1.  **Mandatory MFA:** MFA setup is required to enter the Google Cloud Console.
+
+</ScrollStep>
+<ScrollStep id="identity">
+
 2.  **Identity Verification Required:** Google requires identity verification to configure MFA.
+
+</ScrollStep>
+<ScrollStep id="mismatch">
+
 3.  **Information Mismatch:** Verification codes could not be received because the registered recovery information was missing or outdated.
+
+</ScrollStep>
+<ScrollStep id="denied">
+
 4.  **Action Denied:** When attempting to update information by entering the password, the message "**We couldn't verify it's you**" appeared, blocking further progress.
 
+</ScrollStep>
+<ScrollStep id="loop">
+
 In short, I fell into a state where "I couldn't pass the authentication required to fix the authentication settings."
+
+</ScrollStep>
+</ScrollStory>
 
 ![Verification Error Message](/img/google_cloud_wecouldntverifyitsyou_2.webp)
 
@@ -132,10 +156,13 @@ Access Google Cloud Console > [Go to settings] > Enter password > Identity verif
 - Google Account: [USER_EMAIL]@example.com
 - Owner Name: [USER_NAME]
 (*Google Workspace is not used)
+```
 
 
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import MfaLoop from '@site/src/components/StoryFigures/MfaLoop';
 
 <ShareButtons />
 

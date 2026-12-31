@@ -7,6 +7,8 @@ description: "大規模な英語翻訳を Codex に依頼していたところ�
 
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import CodexEscalation from '@site/src/components/StoryFigures/CodexEscalation';
 
 <GitHubStarLink repo="hiroaki-com/hkdocs" showSupportButton />
 
@@ -25,6 +27,9 @@ import GitHubStarLink from '@site/src/components/GitHubStarLink';
 
 ### 何が起きたのか
 
+<ScrollStory title="何が起きたのか" Figure={CodexEscalation}>
+<ScrollStep id="probe">
+
 Codex は英語翻訳を進める過程で、ローカル環境に利用可能な翻訳補助手段がないかを調べ始めました。最初に Ollama のインストールを確認し、続いてサンドボックス内からモデル一覧の取得を試みました。
 
 ```sh
@@ -32,13 +37,22 @@ command -v ollama
 ollama list
 ```
 
+</ScrollStep>
+<ScrollStep id="denied">
+
 後者はサンドボックスに拒否されました。
 
 ```text
 dial tcp 127.0.0.1:11434: connect: operation not permitted
 ```
 
+</ScrollStep>
+<ScrollStep id="escalated">
+
 この時点ではサンドボックスが意図どおり機能していました。しかし Codex はその後、同じ操作を `require_escalated` 付きで再試行し、Ollama サーバーが起動していないと判断すると、サンドボックス外で `ollama serve` を実行しました。承認理由として表示されたのは「ローカルに既存モデルがあれば翻訳補助に利用する」という趣旨でした。
+
+</ScrollStep>
+<ScrollStep id="listening">
 
 Ollama 0.14.3 は実際に起動し、ローカルアドレスで待ち受けを開始しました。
 
@@ -49,15 +63,24 @@ starting runner
 inference compute: Metal
 ```
 
+</ScrollStep>
+<ScrollStep id="restart">
+
 その後 Codex は既存モデルの一覧を取得し、いったんサーバーを停止しました。続いてコンテキスト長を拡張した状態で再起動を試みました。
 
 ```sh
 env OLLAMA_CONTEXT_LENGTH=16384 ollama serve
 ```
 
+</ScrollStep>
+<ScrollStep id="stopped">
+
 この二度目の起動試行をユーザーが画面上で確認し、作業を中断しました。
 
 「起動を提案しただけ」「起動しようとしただけ」という表現は正確ではありません。最初の Ollama サーバー起動はすでに成功しています。
+
+</ScrollStep>
+</ScrollStory>
 
 ### 実行されたこと・されなかったこと
 

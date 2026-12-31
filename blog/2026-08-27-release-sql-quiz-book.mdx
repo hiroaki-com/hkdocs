@@ -8,6 +8,8 @@ video_asset: "/video/sql-quiz-book-promo-v3-answer-1x1-dark.mp4"
 
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import SqlJoin from '@site/src/components/StoryFigures/SqlJoin';
 
 <div style={{ textAlign: 'center', marginBottom: '32px' }}>
   <video
@@ -90,10 +92,16 @@ SQLの難しさは、構文の多さだけにあるのではありません。
 
 ### 一人の顧客は、どこへ消えたのか
 
+<ScrollStory title="一人の顧客は、どこへ消えたのか" Figure={SqlJoin}>
+<ScrollStep id="tables">
+
 簡単な例を考えてみます。
 
 usersには、AliceとBobの2人が登録されています。  
 ordersには、Aliceの支払い済み注文だけが登録されています。
+
+</ScrollStep>
+<ScrollStep id="result">
 
 すべてのユーザーと、その支払い済み注文を取得するつもりで、次のSQLを書いたとします。
 
@@ -111,6 +119,9 @@ WHERE orders.status = 'paid';
 
 LEFT JOINを使ったのだから、注文のないBobも残るはずだと考えたくなります。
 
+</ScrollStep>
+<ScrollStep id="join">
+
 実際、LEFT JOINの直後までは残っています。
 
 その時点のテーブルは、概念的には次の状態です。
@@ -120,13 +131,22 @@ LEFT JOINを使ったのだから、注文のないBobも残るはずだと考�
 | Alice | 101      | paid   |
 | Bob   | NULL     | NULL   |
 
+</ScrollStep>
+<ScrollStep id="where">
+
 ところが、その後にWHERE句が評価されます。
 
 Bobの行では、`orders.status = 'paid'`の評価結果はTRUEではありません。NULLを含む比較はUNKNOWNとなるため、WHERE句を通過できず、Bobの行は取り除かれます。
 
+</ScrollStep>
+<ScrollStep id="fix">
+
 最終結果だけを見れば、Bobがいないことは分かります。
 
 エラーを直すだけなら、条件をON句へ移動すればよいと覚えることもできます。
+
+</ScrollStep>
+<ScrollStep id="trace">
 
 しかし、実務で重要なのは修正方法だけではありません。
 
@@ -136,6 +156,9 @@ NULLとの比較がTRUEにならなかったこと。
 その結果として、Bobの行が除外されたこと。
 
 この一連の変化を理解していれば、条件やデータが変わっても、同じ原理から判断できます。
+
+</ScrollStep>
+</ScrollStory>
 
 そして、この違いは単なるSQLの知識問題ではありません。
 

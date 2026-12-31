@@ -7,6 +7,8 @@ description: "キャプティブポータル（公衆 WiFi の認証画面）が
 
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import WifiLoginFigure from '@site/src/components/StoryFigures/WifiLogin';
 
 <GitHubStarLink repo="hiroaki-com/hkdocs" showSupportButton />
 
@@ -36,16 +38,29 @@ import GitHubStarLink from '@site/src/components/GitHubStarLink';
 
 ### 3. 発生していた課題と原因
 
+<ScrollStory title="3. 発生していた課題と原因" Figure={WifiLoginFigure}>
+<ScrollStep id="portal">
+
 #### キャプティブポータルとは？
 **キャプティブポータル**とは、公衆WiFiに接続した際に最初に表示される、利用規約への同意やログインを求めるための認証画面のことです。この画面で認証を完了させないと、インターネットにアクセスできません。
 
+</ScrollStep>
+<ScrollStep id="problem">
+
 #### 問題点
 この認証画面が表示されない、または表示に時間がかかり、何度WiFiに接続し直してもインターネットが使えない状態に陥ることがあります。
+
+</ScrollStep>
+<ScrollStep id="lookup">
 
 #### 主な原因
 この遅延や失敗は、デバイスに保存された大量のWiFi接続履歴が原因で発生することが多いです。
 
 *   **照合処理の遅延:** WiFi接続時、デバイスは過去に接続したことがあるネットワーク情報（SSID）の一覧と照合を行います。この履歴が数十個以上あると照合処理に負荷がかかり、認証画面の呼び出しがタイムアウトしてしまうことがあります。
+
+</ScrollStep>
+<ScrollStep id="duplicate">
+
 *   **重複ネットワークによる混乱:** 同じ施設で類似した名前のSSIDが複数保存されていると、デバイスがどのネットワークに接続すべきか判断できず、接続失敗を繰り返すことがあります。
     ```
     例：ある商業施設で過去に以下のネットワークに接続した場合
@@ -55,7 +70,14 @@ import GitHubStarLink from '@site/src/components/GitHubStarLink';
     ↓
     デバイスが誤ったネットワーク情報で接続を試行し、認証に失敗する。
     ```
+
+</ScrollStep>
+<ScrollStep id="tidy">
+
 履歴を整理することで、こうしたデバイス側の処理の遅延や混乱を防ぎ、スムーズな接続を促します。
+
+</ScrollStep>
+</ScrollStory>
 
 ### 4. 解決策：不要なWiFi履歴の削除手順（Mac編）
 

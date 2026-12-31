@@ -8,6 +8,8 @@ description: "Google Cloud の MFA 義務化によりログイン不可ループ
 
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import MfaLoop from '@site/src/components/StoryFigures/MfaLoop';
 
 <GitHubStarLink repo="hiroaki-com/hkdocs" showSupportButton />
 
@@ -59,14 +61,38 @@ import GitHubStarLink from '@site/src/components/GitHubStarLink';
 
 ### 3. 直面した問題
 
+<ScrollStory title="3. 直面した問題" Figure={MfaLoop}>
+<ScrollStep id="login">
+
 Google Cloud上のリソース管理のためログインを試みたところ、「2025年5月13日より、Google Cloudでは2段階認証（2SV/MFA）が義務化されました」との警告が表示されました。画面の指示に従い設定へ進みましたが、以下のループ状態により操作が完了できませんでした。
 
+</ScrollStep>
+<ScrollStep id="mfa">
+
 1.  **MFAの必須化:** Google Cloudコンソールに入るにはMFA設定が必要。
+
+</ScrollStep>
+<ScrollStep id="identity">
+
 2.  **本人確認の要求:** MFAを設定するには、Googleによる本人確認が必要。
+
+</ScrollStep>
+<ScrollStep id="mismatch">
+
 3.  **情報の不整合:** 登録情報が未登録または古いため、確認コード等が受け取れない。
+
+</ScrollStep>
+<ScrollStep id="denied">
+
 4.  **操作の拒否:** パスワードを入力して情報を更新しようとすると、「**We couldn't verify it's you（本人であることを確認できませんでした）**」と表示され、先に進めない。
 
+</ScrollStep>
+<ScrollStep id="loop">
+
 つまり、「認証設定を修正するための認証が通らない」という状態になってしまいました。
+
+</ScrollStep>
+</ScrollStory>
 
 ![Verification Error Message](/img/google_cloud_wecouldntverifyitsyou_2.webp)
 

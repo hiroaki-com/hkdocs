@@ -8,6 +8,8 @@ description: "Google Cloud Artifact Registry のクリーンアップポリシ�
 
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import RegistryCleanup from '@site/src/components/StoryFigures/RegistryCleanup';
 
 <GitHubStarLink repo="hiroaki-com/hkdocs" showSupportButton />
 
@@ -24,27 +26,55 @@ GitHub ActionsなどでCI/CDを組み、Google Cloud Runへデプロイする運
 
 ### 1. 方針の検討と決定
 
+<ScrollStory title="1. 方針の検討と決定" Figure={RegistryCleanup}>
+<ScrollStep id="start">
+
 まず、どのような方針でクリーンアップを行うかの検討。今回は、代表的な3つのパターンを比較。
+
+</ScrollStep>
+<ScrollStep id="untagged">
 
 **1. タグなしイメージのみ削除**
 CI/CDのビルド過程で生まれる中間生成物など、タグが付いていないイメージのみを削除する方法。過去のバージョンはすべて残るため安全だが、コスト削減効果は限定的。
 
+</ScrollStep>
+<ScrollStep id="age">
+
 **2. 期間ベースで古いイメージを削除**
 「作成から90日以上経過したイメージ」のように期間を区切って削除するのはシンプルだが、アクティブな開発が続くと、必要な過去バージョンまで消えてしまうリスク。
+
+</ScrollStep>
+<ScrollStep id="latest">
 
 **3. 最新Nバージョンを保持し、他を削除**
 ロールバックなどを考慮して直近のバージョンは残しつつ、それより古いものを機械的に削除するため、安全性とコスト削減のバランスが最も良いと判断。
 
 今回は3つ目の方針、「**最新の10バージョンは常に保持し、それ以外は削除する**」という方針の採用。
 
+</ScrollStep>
+</ScrollStory>
+
 ### 2. 設定の仕組み
+
+<ScrollStory title="2. 設定の仕組み" Figure={RegistryCleanup}>
+<ScrollStep id="deleteAll">
 
 この設定は、以下の2つのルールを組み合わせることで実現。
 
 1.  **削除ポリシー:** まず、**すべてのイメージを削除の対象**として大胆に指定。
+
+</ScrollStep>
+<ScrollStep id="keep">
+
 2.  **保持ポリシー:** 次に、削除対象の中から**「最新の10バージョン」を例外として削除対象から除外**。
 
+</ScrollStep>
+<ScrollStep id="priority">
+
 Artifact Registryでは保持ポリシーが優先されるため、この2つのルールを組み合わせることで、安全に古いイメージだけをクリーンアップできるという仕組み。
+
+</ScrollStep>
+</ScrollStory>
 
 ### 3. 設定の具体的な手順
 

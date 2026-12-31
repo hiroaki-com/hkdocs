@@ -10,6 +10,8 @@ tags: [open-source, llm, google-colab]
 import Admonition from '@theme/Admonition';
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import OllamaExposure from '@site/src/components/StoryFigures/OllamaExposure';
 
 <GitHubStarLink repo="hiroaki-com/colab-ollama-private-chat" />
 
@@ -115,15 +117,30 @@ Web検索は従来どおり、トグルで ON にしたときだけ動きます�
 
 ### 安全性の見直し
 
+<ScrollStory title="安全性の見直し" Figure={OllamaExposure}>
+<ScrollStep id="before">
+
 これまでは Ollama 本体のポートにも Cloudflare Tunnel を張っていました。この構成だと、URLを知った人がチャット以外の Ollama API（モデルの追加や削除など）まで呼び出せてしまいます。
+
+</ScrollStep>
+<ScrollStep id="after">
 
 そこで Ollama は `localhost` だけで待ち受けるようにし、外部に公開するのは Standalone モード用の FastAPI（チャットと検索の2つのAPI）だけにしました。FastAPI も受け取った内容をそのまま Ollama に中継するのではなく、会話と思考の ON/OFF だけを受け付け、モデルはノートブックで選んだものに固定しています。
 
+</ScrollStep>
+<ScrollStep id="integrity">
+
 あわせて、チャット画面が読み込む marked.js と DOMPurify はバージョンを固定し、SRI（Subresource Integrity）でファイルの改ざんを検知するようにしました。
+
+</ScrollStep>
+<ScrollStep id="share">
 
 <Admonition type="warning" title="Standalone の URL は共有する相手に注意">
   発行される URL には認証がありません。URL を知っている人は誰でもチャットと Web 検索を使えるため、共有する相手には注意してください。
 </Admonition>
+
+</ScrollStep>
+</ScrollStory>
 
 ### 安定性の改善
 
