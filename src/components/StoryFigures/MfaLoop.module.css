@@ -1,0 +1,34 @@
+/* 右側の折れ線で、最後の箱から本人確認へ戻る */
+.loop {
+  position: relative;
+  padding-inline: 2em;
+}
+
+.loop::before,
+.loop::after {
+  position: absolute;
+  color: var(--error);
+  content: '';
+}
+
+.loop::before {
+  top: 1.4em;
+  right: 0.5em;
+  bottom: 1.4em;
+  width: 1.5em;
+  border: 1px solid currentColor;
+  border-left: 0;
+}
+
+.loop::after {
+  top: calc(1.4em - 4px);
+  right: calc(2em - 7px);
+  border: 4px solid transparent;
+  border-right: 7px solid currentColor;
+  border-left: 0;
+}
+
+.loop[data-lit='false']::before,
+.loop[data-lit='false']::after {
+  content: none;
+}

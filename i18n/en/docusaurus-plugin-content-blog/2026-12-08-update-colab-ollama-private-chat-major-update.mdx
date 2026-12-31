@@ -10,6 +10,8 @@ tags: [open-source, llm, google-colab]
 import Admonition from '@theme/Admonition';
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import OllamaExposure from '@site/src/components/StoryFigures/OllamaExposure';
 
 <GitHubStarLink repo="hiroaki-com/colab-ollama-private-chat" />
 
@@ -115,15 +117,30 @@ As before, web search runs only when you turn the toggle on. Only the search que
 
 ### Security Hardening
 
+<ScrollStory title="Security Hardening" Figure={OllamaExposure}>
+<ScrollStep id="before">
+
 Previously, Cloudflare Tunnel was also pointed at Ollama's own port. With that setup, anyone who learned the URL could call Ollama APIs beyond chat, such as pulling or deleting models.
+
+</ScrollStep>
+<ScrollStep id="after">
 
 Ollama now listens on `localhost` only, and the only thing published is the FastAPI server for Standalone mode (two APIs: chat and search). FastAPI does not forward requests to Ollama as-is either: it accepts only the conversation and the thinking on/off flag, and the model is fixed to the one selected in the notebook.
 
+</ScrollStep>
+<ScrollStep id="integrity">
+
 In addition, the versions of marked.js and DOMPurify loaded by the chat UI are now pinned and verified with SRI (Subresource Integrity), so tampered files are rejected.
+
+</ScrollStep>
+<ScrollStep id="share">
 
 <Admonition type="warning" title="Be careful who you share the Standalone URL with">
   The issued URL has no authentication. Anyone who knows the URL can use the chat and web search, so share it only with people you trust.
 </Admonition>
+
+</ScrollStep>
+</ScrollStory>
 
 ### Stability Improvements
 

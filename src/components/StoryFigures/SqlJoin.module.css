@@ -1,0 +1,10 @@
+.stack {
+  display: grid;
+  gap: 8px;
+}
+
+@media (max-width: 996px) {
+  .stack {
+    gap: 4px;
+  }
+}

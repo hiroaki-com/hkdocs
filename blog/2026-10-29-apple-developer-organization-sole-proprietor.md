@@ -9,6 +9,13 @@ image: /img/apple-developer-organization_01_cover.webp
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
 import YakubunPromo from '@site/src/components/YakubunPromo';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import {
+  ContactDataFlow,
+  DunsSequence,
+  EnrollmentSequence,
+  EnrollmentTimeline,
+} from '@site/src/components/StoryFigures/AppleDeveloper';
 
 <GitHubStarLink repo="hiroaki-com/hkdocs" showSupportButton />
 
@@ -74,6 +81,67 @@ Apple の公式ページには「個人事業主は個人として登録」「�
 
 ## 全体の流れと実際の日程
 
+<ScrollStory title="全体の流れと実際の日程" Figure={EnrollmentTimeline}>
+<ScrollStep id="plan">
+
+**9/18　方針を決める**
+
+屋号で組織登録し、本名・自宅住所・私用の番号は出さないと決めました。必要なのは、開業届・事業用の住所・事業用の電話番号・サイトとメール・D-U-N-S 番号の 5 つです。
+
+</ScrollStep>
+<ScrollStep id="filing">
+
+**9/24　開業届を出し、住所を申し込む**
+
+開業届を税務署の窓口に提出し、同じ日にバーチャルオフィスを申し込みました。翌日に契約を結びましたが、住所を使えるのは 10/1 からです。
+
+</ScrollStep>
+<ScrollStep id="opening">
+
+**10/1　開業日**
+
+バーチャルオフィスの住所が使えるようになり、サイトの特商法表記も屋号に揃えました。組織ドメインのメールは、9/28 までに返信できるようにしてあります。残るは、9/29 に申し込んだ povo です。
+
+</ScrollStep>
+<ScrollStep id="phone">
+
+**10/6　電話番号が開通する**
+
+SIM の郵送の手違いで、申し込みから約 1 週間かかりました。発着信と SMS の受信を確かめて、D-U-N-S の申請に必要なものが揃いました。
+
+</ScrollStep>
+<ScrollStep id="duns">
+
+**10/9　D-U-N-S 番号を申請する**
+
+10/13 に東京商工リサーチ（TSR）から照会のメールが届き、その日のうちに回答しました。回答の期限は 2 日後でした。
+
+</ScrollStep>
+<ScrollStep id="error">
+
+**10/17　Apple への申請がエラーで止まる**
+
+D-U-N-S 番号は前日の 10/16 に発行されました。ところが Apple に組織として申請すると、法人格のエラーで先に進めません。待っても消えないエラーなので、同じ日にサポートへメールで相談しました。
+
+</ScrollStep>
+<ScrollStep id="resumed">
+
+**10/26　返信が届き、申請を送る**
+
+相談から 9 日後に返信がありました。案内どおりに入力を続けると、今度はエラーが出ず、申請を送信できました。
+
+</ScrollStep>
+<ScrollStep id="active">
+
+**10/27　組織として有効になる**
+
+受理のメールが届き、契約に同意して年会費を支払うと、同じ日に有効になりました。開業届の提出から 33 日です。
+
+</ScrollStep>
+</ScrollStory>
+
+日付ごとの詳細は次のとおりです。
+
 | 日付（2026年） | やったこと | 備考 |
 | --- | --- | --- |
 | 9/18 | 方針を決める（屋号で組織登録、本名・自宅住所・私用番号を出さない） | — |
@@ -114,13 +182,28 @@ Apple の公式ページには「個人事業主は個人として登録」「�
 | Apple Developer の組織情報 | バーチャルオフィス（D&B の表記どおり） | 事業用（povo） | 組織ドメイン |
 | サイトの特商法表記 | 市区町村まで（全文は請求があれば開示） | 載せない（請求があれば開示） | 組織ドメイン |
 
+<ScrollStory title="1. どの番号・住所をどこに出すかを先に決める" Figure={ContactDataFlow}>
+<ScrollStep id="rule">
+
 基準は 1 つで、公開され得る欄、第三者に渡り得る欄には事業用の情報を使うことです。
+
+</ScrollStep>
+<ScrollStep id="stripe">
 
 この基準は Apple 以外にも当てはめます。たとえば決済サービスの Stripe は、日本のアカウントでサポート用の電話番号が必須で、顧客向けの表示に使われ得ます。ここも事業用の番号に差し替えました。登録済みのサービスの電話番号欄は、一度棚卸ししておくと安心です。
 
+</ScrollStep>
+<ScrollStep id="filing">
+
 開業届に私用の番号を書いたのは、税務署への届出は一般に公開されるものではないからです。ただし後で書くとおり、開業届の控えは他社に提出する場面があります。そのときは番号を隠します。
 
+</ScrollStep>
+<ScrollStep id="exposed">
+
 逆に、事業用の番号は「絶対に非公開」とは考えていません。D&B や TSR は企業情報を第三者に提供していますし、特商法の請求があれば開示します。事業用の番号は、出ても困らない番号として用意するものです。
+
+</ScrollStep>
+</ScrollStory>
 
 ## 2. 事業用の電話番号（povo）
 
@@ -209,6 +292,9 @@ Apple の登録ページは、組織の Web サイトとメールについて次
 
 D-U-N-S 番号は、D&B（Dun & Bradstreet）が企業に振る 9 桁の番号です。日本での確認は東京商工リサーチ（TSR）が担当しています。Apple の [D-U-N-S の検索ページ](https://developer.apple.com/enroll/duns-lookup/)から、番号を持っていないことを確かめたうえで、そのまま無料で申請できます。
 
+<ScrollStory title="6. D-U-N-S 番号を取る" Figure={DunsSequence}>
+<ScrollStep id="apply">
+
 ### 申請の概要
 
 フォームは半角英数字しか受け付けないので、名前・住所・担当者名はすべてローマ字で入れます。入れる中身は、最初に決めた表のとおりです。
@@ -218,9 +304,15 @@ D-U-N-S 番号は、D&B（Dun & Bradstreet）が企業に振る 9 桁の番号�
 - 担当者：本人。氏名は本人確認書類どおりのローマ字、役職は所有者（Owner）。
 - 連絡先：組織ドメインのメールと、事業用の電話番号（povo）。
 
+</ScrollStep>
+<ScrollStep id="inquiry">
+
 ### TSR からの照会
 
 申請した 10/9 のうちに D&B から受付のメールが届き、10/13 に TSR から照会のメールが来ました。事業についての 6 点の確認と、屋号が書かれた書類の提出を求めるもので、回答の期限は 2 日後でした。期限が短いので、申請後は組織ドメインのメールをこまめに見ておく必要があります。
+
+</ScrollStep>
+<ScrollStep id="answer">
 
 回答はその日のうちに、組織ドメインのメールから返しました。
 
@@ -230,13 +322,22 @@ D-U-N-S 番号は、D&B（Dun & Bradstreet）が企業に振る 9 桁の番号�
 
 照会のメールは日本語と英語の併記で、英語側では国番号つきの電話番号が米国式に崩れて表示されていました。日本語側は正しかったので、気にせず進めて問題ありませんでした。
 
+</ScrollStep>
+<ScrollStep id="issued">
+
 10/16 に番号が発行されました。申請から 4 営業日で、Apple の案内の「最大 5 営業日」の範囲です。Apple は組織の情報を D&B のデータと照らし合わせるので、このあとの Apple の申請では、発行の通知に書かれた D&B の登録内容に合わせて入力しました。
+
+</ScrollStep>
+</ScrollStory>
 
 ## 7. Apple Developer Program に組織として申請する
 
 ### Web から申請する
 
 申請は Apple Developer アプリではなく、[Web の登録ページ](https://developer.apple.com/programs/enroll/)から行いました。[zawascript さんの記事](https://zenn.dev/zawascript/articles/2026-04-store)で、アプリから申請すると D-U-N-S 番号とプロファイルの情報が一致しないという趣旨のエラーで進めず、サポートに Web からの申請を案内されたと紹介されていたためです。
+
+<ScrollStory title="7. Apple Developer Program に組織として申請する" Figure={EnrollmentSequence}>
+<ScrollStep id="form">
 
 ### 1 回目は法人格のエラーで止まった
 
@@ -246,9 +347,15 @@ D-U-N-S 番号は、D&B（Dun & Bradstreet）が企業に振る 9 桁の番号�
 2. 登録の種類で「企業／組織」を選ぶ。
 3. 法人名に D&B の表記どおりの屋号（「合同会社」のような法人の種類は付けない）と、D-U-N-S 番号を入れる。
 
+</ScrollStep>
+<ScrollStep id="error">
+
 ここで「この組織が法人であることを確認できませんでした」と表示され、先に進めなくなりました。
 
 D-U-N-S の発行は前日（10/16）で、Apple の案内では D&B から Apple へ情報が届くまで最大 2 営業日かかります。ただ、このエラーは反映待ちのものではありません。先に引用したとおり、D&B 上で個人事業主として登録されていることを意味するエラーで、日数を置いても消えません。そこで同じ日にサポートへ相談しました。
+
+</ScrollStep>
+<ScrollStep id="ask">
 
 ### サポートへの相談
 
@@ -264,13 +371,22 @@ D-U-N-S の発行は前日（10/16）で、Apple の案内では D&B から Appl
 
 最後の項目は、「個人で登録してください」とだけ案内されて、そのまま本名で登録が進んでしまうのを避けるために入れました。
 
+</ScrollStep>
+<ScrollStep id="wait">
+
 今回は日程に余裕があったので、サポートの負担も考えて電話はせず、メールの返信を待ちました。返信までは 9 日です。
 
 一方、[tomlife43 さんの記事](https://zenn.dev/tomlife43/articles/eee8f6b90b22a1)では、Web で問い合わせてケース番号を取ってから電話すると、電話口ですぐに日本語で対応してもらえたと紹介されています。日程に余裕がない場合は、こちらの進め方が参考になると思います。
 
+</ScrollStep>
+<ScrollStep id="reply">
+
 ### 9 日後の返信と、2 回目の入力
 
 10/26 にサポートから返信がありました。要旨は「D-U-N-S の情報を確認した。Web で入力を続け、D&B の社名と所在地に一致させてください」です。個人登録への切り替えを求める内容ではありませんでした。
+
+</ScrollStep>
+<ScrollStep id="submit">
 
 案内どおり Web で入力を再開すると、今度は法人格のエラーが出ず、組織情報の入力へ進めました。
 
@@ -281,6 +397,9 @@ D-U-N-S の発行は前日（10/16）で、Apple の案内では D&B から Appl
 
 送信すると「登録を処理しています」の画面になり、この日の作業は終わりです。
 
+</ScrollStep>
+<ScrollStep id="pay">
+
 ### 受理・契約・支払い
 
 翌 10/27 に、「組織の登録手続き」と書かれた受理のメールが届きました。そこから Web で使用許諾契約に同意し、年会費を支払いました。
@@ -290,9 +409,15 @@ D-U-N-S の発行は前日（10/16）で、Apple の案内では D&B から Appl
 - 支払いは 12,980 円（うち消費税 1,180 円）。カードの 3D セキュアの認証は求められなかった。
 - 支払うと Apple Store の注文確認のメールが届く。これは注文の領収で、メンバーシップが有効になった通知ではない。
 
+</ScrollStep>
+<ScrollStep id="active">
+
 同じ日のうちに Apple Developer から歓迎のメールが 2 通届き、メンバーシップが有効になりました。
 
 支払ったのに有効にならないこともあるようで、[zawascript さんの記事](https://zenn.dev/zawascript/articles/2026-04-store)では、支払いのステータスが完了にならず、登録をやり直したと紹介されています。支払いから 1 日たっても歓迎のメールが来ない場合は、登録の番号と注文番号を添えてサポートに問い合わせるつもりでいました。
+
+</ScrollStep>
+</ScrollStory>
 
 ## 有効化の後に確かめたこと
 

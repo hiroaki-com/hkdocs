@@ -2255,6 +2255,14 @@
     "message": "Support",
     "description": "The text for the project support button"
   },
+  "scrollStory.show": {
+    "message": "Show figure",
+    "description": "Aria label for the button that brings back a figure in ScrollStory"
+  },
+  "scrollStory.hide": {
+    "message": "Hide figure",
+    "description": "Aria label for the button that hides a figure in ScrollStory"
+  },
   "videoShowcase.prev": {
     "message": "Previous",
     "description": "Aria label for the previous slide button in VideoShowcase"

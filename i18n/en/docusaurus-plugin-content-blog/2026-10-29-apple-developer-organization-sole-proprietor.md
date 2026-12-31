@@ -8,6 +8,13 @@ image: /img/apple-developer-organization_01_cover.webp
 
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import {
+  ContactDataFlow,
+  DunsSequence,
+  EnrollmentSequence,
+  EnrollmentTimeline,
+} from '@site/src/components/StoryFigures/AppleDeveloper';
 
 <GitHubStarLink repo="hiroaki-com/hkdocs" showSupportButton />
 
@@ -74,6 +81,67 @@ On the other hand, there have been several reports in 2026 from sole proprietors
 
 ## Overall flow and actual dates
 
+<ScrollStory title="Overall flow and actual dates" Figure={EnrollmentTimeline}>
+<ScrollStep id="plan">
+
+**9/18: Deciding on the plan**
+
+I decided to enroll as an organization under my trade name and to keep my real name, home address, and personal number private. I needed five things: a business start notification, a business address, a business phone number, a website and email, and a D-U-N-S Number.
+
+</ScrollStep>
+<ScrollStep id="filing">
+
+**9/24: Filing the notification and applying for an address**
+
+I filed the business start notification at the tax office counter and applied for a virtual office the same day. I signed the contract the next day, but the address only became usable on 10/1.
+
+</ScrollStep>
+<ScrollStep id="opening">
+
+**10/1: Business start date**
+
+The virtual office address became usable, and I updated the site's Specified Commercial Transactions Act disclosure to the trade name. I had already set up the organization's email for replies by 9/28. That left povo, which I had applied for on 9/29.
+
+</ScrollStep>
+<ScrollStep id="phone">
+
+**10/6: Phone number activated**
+
+Because of a mix-up in mailing the SIM, this took about a week from the application. Once I had checked outgoing and incoming calls and SMS, I had everything I needed to request a D-U-N-S Number.
+
+</ScrollStep>
+<ScrollStep id="duns">
+
+**10/9: Requesting a D-U-N-S Number**
+
+A verification email from Tokyo Shoko Research (TSR) arrived on 10/13, and I replied the same day. The reply was due two days later.
+
+</ScrollStep>
+<ScrollStep id="error">
+
+**10/17: The Apple enrollment stops with an error**
+
+The D-U-N-S Number had been issued the day before, on 10/16. But when I tried to enroll with Apple as an organization, a legal entity error blocked the way. Waiting does not clear this error, so I emailed Support the same day.
+
+</ScrollStep>
+<ScrollStep id="resumed">
+
+**10/26: Support replies and I submit the enrollment**
+
+The reply came 9 days after I contacted Support. When I continued as instructed, the error did not appear this time and I could submit the enrollment.
+
+</ScrollStep>
+<ScrollStep id="active">
+
+**10/27: Active as an organization**
+
+The acceptance email arrived, I agreed to the agreement and paid the annual fee, and the membership became active the same day. That was 33 days after filing the business start notification.
+
+</ScrollStep>
+</ScrollStory>
+
+The details by date are as follows.
+
 | Date (2026) | What I did | Notes |
 | --- | --- | --- |
 | 9/18 | Decided on the plan (organization under the trade name; no real name, home address, or personal number) | — |
@@ -114,13 +182,28 @@ There are many procedures, so I first made a table of what to write on each appl
 | Apple Developer organization details | Virtual office (exactly as D&B lists it) | Business (povo) | Organization domain |
 | Site's Specified Commercial Transactions Act disclosure | City or ward only (full address disclosed on request) | Not listed (disclosed on request) | Organization domain |
 
+<ScrollStory title="1. Decide up front which number and address go where" Figure={ContactDataFlow}>
+<ScrollStep id="rule">
+
 There is one rule: use business information in any field that may be made public or passed to third parties.
+
+</ScrollStep>
+<ScrollStep id="stripe">
 
 The same rule applies beyond Apple. For example, the payment service Stripe requires a support phone number for Japanese accounts, and it may be shown to customers. I switched that to the business number too. It is worth reviewing the phone number fields of the services you have already signed up for.
 
+</ScrollStep>
+<ScrollStep id="filing">
+
 I wrote my personal number on the business start notification because notifications filed with the tax office are not made public. As explained later, though, you may have to submit a copy of it to other companies. When you do, hide the number.
 
+</ScrollStep>
+<ScrollStep id="exposed">
+
 Conversely, I do not treat the business number as strictly private. D&B and TSR provide company information to third parties, and under the Specified Commercial Transactions Act I disclose it on request. The business number is meant to be a number that is fine to have out there.
+
+</ScrollStep>
+</ScrollStory>
 
 ## 2. A business phone number (povo)
 
@@ -209,6 +292,9 @@ The disclosure lists the location only down to the city or ward, with details di
 
 The D-U-N-S Number is a 9-digit number that D&B (Dun & Bradstreet) assigns to businesses. In Japan, verification is handled by Tokyo Shoko Research (TSR). From Apple's [D-U-N-S lookup page](https://developer.apple.com/enroll/duns-lookup/), you can confirm that you do not have a number and then request one for free.
 
+<ScrollStory title="6. Get a D-U-N-S Number" Figure={DunsSequence}>
+<ScrollStep id="apply">
+
 ### The request
 
 The form accepts only half-width alphanumeric characters, so the name, address, and contact name are all entered in romanized form. The content follows the table decided at the start.
@@ -218,9 +304,15 @@ The form accepts only half-width alphanumeric characters, so the name, address, 
 - Contact: myself. Name romanized exactly as on my ID; title "Owner".
 - Contact details: the organization-domain email and the business phone number (povo).
 
+</ScrollStep>
+<ScrollStep id="inquiry">
+
 ### Verification from TSR
 
 D&B's acknowledgment email arrived the same day I made the request (10/9), and a verification email from TSR came on 10/13. It asked six questions about the business and for a document showing the trade name, with a reply due two days later. Because the deadline is short, keep a close eye on the organization-domain inbox after you make the request.
+
+</ScrollStep>
+<ScrollStep id="answer">
 
 I replied the same day from the organization-domain email:
 
@@ -230,13 +322,22 @@ I replied the same day from the organization-domain email:
 
 The verification email was written in both Japanese and English, and in the English part the phone number with the country code was garbled into a US-style format. The Japanese part was correct, so I went ahead without worrying about it, and there was no problem.
 
+</ScrollStep>
+<ScrollStep id="issued">
+
 The number was issued on 10/16, 4 business days after the request and within the "up to 5 business days" in Apple's guidance. Apple checks the organization's details against D&B's data, so in the Apple enrollment that followed, I entered everything to match the D&B record shown in the issuance notice.
+
+</ScrollStep>
+</ScrollStory>
 
 ## 7. Enroll in the Apple Developer Program as an organization
 
 ### Enroll on the web
 
 I enrolled through the [web enrollment page](https://developer.apple.com/programs/enroll/), not the Apple Developer app. [zawascript's article](https://zenn.dev/zawascript/articles/2026-04-store) (in Japanese) described enrolling from the app, getting stuck on an error to the effect that the D-U-N-S Number did not match the profile information, and being told by Support to enroll on the web.
+
+<ScrollStory title="7. Enroll in the Apple Developer Program as an organization" Figure={EnrollmentSequence}>
+<ScrollStep id="form">
 
 ### The first attempt stopped with the legal entity error
 
@@ -246,9 +347,15 @@ On 10/17 I started enrolling with the business Apple Account.
 2. Choose "Company / Organization" as the entity type.
 3. Enter the trade name exactly as D&B lists it (without a legal form such as "LLC") as the legal entity name, and the D-U-N-S Number.
 
+</ScrollStep>
+<ScrollStep id="error">
+
 At this point the error appeared (in the Japanese UI it reads roughly "We could not confirm that this organization is a legal entity"; Apple's English help calls it "Your organization is not listed as a legal entity"), and I could not go further.
 
 The D-U-N-S Number had been issued the day before (10/16), and Apple's guidance says it takes up to 2 business days for Apple to receive the information from D&B. But this error is not about that delay. As quoted earlier, it means the business is listed in D&B as a sole proprietorship, and it does not go away with time. So I contacted Support the same day.
+
+</ScrollStep>
+<ScrollStep id="ask">
 
 ### Contacting Support
 
@@ -264,13 +371,22 @@ I could have hidden that I am a sole proprietor and simply said "we are an organ
 
 I added the last point so that I would not just be told "please enroll as an individual" and end up enrolled under my real name.
 
+</ScrollStep>
+<ScrollStep id="wait">
+
 I had time to spare, so out of consideration for Support's workload I did not call and waited for an email reply instead. The reply took 9 days.
 
 [tomlife43's article](https://zenn.dev/tomlife43/articles/eee8f6b90b22a1) (in Japanese), on the other hand, describes submitting an inquiry on the web to get a case number and then calling, and being helped right away on the phone in Japanese. If you are short on time, that approach may be useful.
 
+</ScrollStep>
+<ScrollStep id="reply">
+
 ### The reply 9 days later, and the second attempt
 
 Support replied on 10/26. In short: "We have reviewed your D-U-N-S information. Please continue enrolling on the web and make sure the company name and address match D&B." They did not ask me to switch to individual enrollment.
+
+</ScrollStep>
+<ScrollStep id="submit">
 
 When I resumed on the web as instructed, the legal entity error did not appear this time, and I could move on to the organization details.
 
@@ -281,6 +397,9 @@ When I resumed on the web as instructed, the legal entity error did not appear t
 
 After submitting, a screen saying the enrollment was being processed appeared, and that was it for the day.
 
+</ScrollStep>
+<ScrollStep id="pay">
+
 ### Acceptance, agreement, and payment
 
 The next day, 10/27, an acceptance email about the organization enrollment arrived. From there I agreed to the license agreement on the web and paid the annual fee.
@@ -290,9 +409,15 @@ The next day, 10/27, an acceptance email about the organization enrollment arriv
 - The payment was 12,980 yen (including 1,180 yen consumption tax). No 3-D Secure card authentication was requested.
 - After paying, an Apple Store order confirmation email arrives. It is a receipt for the order, not a notice that the membership is active.
 
+</ScrollStep>
+<ScrollStep id="active">
+
 The same day, two welcome emails arrived from Apple Developer and the membership became active.
 
 Activation sometimes does not happen even after payment: [zawascript's article](https://zenn.dev/zawascript/articles/2026-04-store) describes the payment status never completing and having to enroll again. If no welcome email had arrived within a day of paying, I planned to contact Support with the enrollment ID and the order number.
+
+</ScrollStep>
+</ScrollStory>
 
 ## What I checked after activation
 

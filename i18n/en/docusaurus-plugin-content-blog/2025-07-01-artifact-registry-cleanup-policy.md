@@ -6,6 +6,9 @@ image: /img/cleanup_policy_1.webp
 description: "A guide to using Google Cloud Artifact Registry cleanup policies to automatically delete old Docker images and continuously optimize storage costs."
 ---
 
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import RegistryCleanup from '@site/src/components/StoryFigures/RegistryCleanup';
+
 ### Tackling Rising Storage Costs in Artifact Registry
 
 When using a CI/CD pipeline with tools like GitHub Actions to deploy to Google Cloud Run, a new Docker image is pushed to Artifact Registry with every run. While this is a very convenient system, old images will pile up if left unchecked. Have you ever been surprised by a higher-than-expected storage bill?
@@ -18,27 +21,55 @@ This article introduces how to solve this problem using Artifact Registry's "Cle
 
 ### 1. Choosing a Strategy
 
+<ScrollStory title="1. Choosing a Strategy" Figure={RegistryCleanup}>
+<ScrollStep id="start">
+
 First, let's consider which cleanup strategy to adopt. We compared three common approaches.
+
+</ScrollStep>
+<ScrollStep id="untagged">
 
 **1. Delete Untagged Images Only**
 This method deletes only untagged images, such as intermediate artifacts from the CI/CD build process. It's a safe option as all tagged versions are preserved, but the cost savings are limited.
 
+</ScrollStep>
+<ScrollStep id="age">
+
 **2. Delete Images Based on Age**
 This approach deletes images after a certain period, such as "images older than 90 days." It's simple, but with active development, you risk deleting older versions that might still be needed.
+
+</ScrollStep>
+<ScrollStep id="latest">
 
 **3. Keep the N Most Recent Versions and Delete the Rest**
 This strategy retains a set number of recent versions for rollbacks while systematically deleting older ones. It offers the best balance between safety and cost savings.
 
 For this guide, we'll adopt the third approach: **"Keep the 10 most recent versions and delete all others."**
 
+</ScrollStep>
+</ScrollStory>
+
 ### 2. How the Setup Works
+
+<ScrollStory title="2. How the Setup Works" Figure={RegistryCleanup}>
+<ScrollStep id="deleteAll">
 
 This configuration is achieved by combining two distinct rules:
 
 1.  **Deletion Policy:** First, we'll boldly mark **all images** as targets for deletion.
-2.  **Retention Policy:** Next, from लड़ाईthe deletion targets, we'll create an exception to **keep the 10 most recent versions**.
+
+</ScrollStep>
+<ScrollStep id="keep">
+
+2.  **Retention Policy:** Next, from the deletion targets, we'll create an exception to **keep the 10 most recent versions**.
+
+</ScrollStep>
+<ScrollStep id="priority">
 
 In Artifact Registry, retention policies take precedence, so this combination allows you to safely clean up only the old images.
+
+</ScrollStep>
+</ScrollStory>
 
 ### 3. Step-by-Step Guide
 

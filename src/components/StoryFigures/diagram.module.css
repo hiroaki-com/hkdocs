@@ -1,0 +1,220 @@
+.figure {
+  --ink: var(--ifm-font-color-base);
+  --muted: var(--ifm-font-color-secondary);
+  --rule: var(--ifm-color-emphasis-400);
+  --accent: var(--ifm-color-primary-darkest);
+  --error: #c62828;
+  margin: 0;
+  color: var(--muted);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+[data-theme='dark'] .figure {
+  --accent: var(--ifm-color-primary-light);
+  --error: #ff8a80;
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  padding: 0.4em 0.5em;
+  text-align: center;
+  border: 1px dashed var(--rule);
+}
+
+.note {
+  font-size: 0.86em;
+}
+
+.box[data-state='doing'] {
+  color: var(--accent);
+  border: 1px solid currentColor;
+}
+
+.box[data-state='done'] {
+  color: var(--ink);
+  border: 1px solid currentColor;
+}
+
+.box[data-state='blocked'] {
+  color: var(--error);
+  border: 1px solid currentColor;
+}
+
+.arrow {
+  position: relative;
+  width: 1px;
+  height: 18px;
+  margin-inline: auto;
+  color: var(--rule);
+  background: currentColor;
+}
+
+.arrow::after {
+  position: absolute;
+  bottom: 0;
+  left: -3.5px;
+  border: 4px solid transparent;
+  border-top: 6px solid currentColor;
+  border-bottom: 0;
+  content: '';
+}
+
+.arrow[data-lit='true'] {
+  color: var(--ink);
+}
+
+/* ---------- シーケンス図 ---------- */
+
+.actors {
+  display: grid;
+  grid-template-columns: repeat(var(--actors), minmax(0, 1fr));
+  color: var(--ink);
+  text-align: center;
+}
+
+.actors span {
+  justify-self: center;
+  min-width: 6em;
+  padding: 0.2em 0.6em;
+  border: 1px solid currentColor;
+}
+
+.messages {
+  position: relative;
+  padding-block: 0.5em;
+}
+
+.lifeline {
+  position: absolute;
+  inset-block: 0;
+  left: calc((var(--at) + 0.5) / var(--actors) * 100%);
+  border-left: 1px dashed var(--rule);
+}
+
+.message {
+  --center: calc((var(--start) + var(--span) / 2 + 0.5) / var(--actors) * 100%);
+  position: relative;
+  padding-block: 0.35em 0.5em;
+}
+
+.label {
+  position: relative;
+  left: var(--center);
+  display: block;
+  width: max-content;
+  padding-inline: 0.4em;
+  background: var(--ifm-background-color);
+  transform: translateX(-50%);
+}
+
+.message[data-kind='note'] .label {
+  border: 1px solid currentColor;
+}
+
+/* 矢印の線と先端 */
+.message:not([data-kind='note'])::before {
+  position: absolute;
+  bottom: 0.25em;
+  left: calc((var(--start) + 0.5) / var(--actors) * 100%);
+  width: calc(var(--span) / var(--actors) * 100%);
+  border-top: 1px solid currentColor;
+  content: '';
+}
+
+.message:not([data-kind='note'])::after {
+  position: absolute;
+  bottom: calc(0.25em - 4px);
+  border: 4px solid transparent;
+  content: '';
+}
+
+.message[data-kind='right']::after {
+  right: calc(100% - (var(--start) + var(--span) + 0.5) / var(--actors) * 100%);
+  border-right: 0;
+  border-left: 7px solid currentColor;
+}
+
+.message[data-kind='left']::after {
+  left: calc((var(--start) + 0.5) / var(--actors) * 100%);
+  border-right: 7px solid currentColor;
+  border-left: 0;
+}
+
+.message[data-phase='past'] {
+  color: var(--ink);
+}
+
+.message[data-phase='now'] {
+  color: var(--accent);
+}
+
+.message[data-phase='next']::before {
+  border-top-style: dashed;
+}
+
+.message[data-error]:not([data-phase='next']) {
+  color: var(--error);
+}
+
+/* ---------- 等幅の行 ---------- */
+
+.lines {
+  padding: 0.5em 0.75em;
+  border: 1px solid var(--rule);
+}
+
+.line {
+  min-height: 1.5em;
+  white-space: pre-wrap;
+}
+
+.line[data-line='now'] {
+  color: var(--accent);
+}
+
+.line[data-line='done'] {
+  color: var(--ink);
+}
+
+.line[data-line='error'] {
+  color: var(--error);
+}
+
+.line[data-line='removed'] > span {
+  text-decoration: line-through;
+}
+
+/* 狭い画面では本文を読む余白を残すため、図を低く詰める */
+@media (max-width: 996px) {
+  .figure {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .box {
+    padding: 0.2em 0.1em;
+  }
+
+  .arrow {
+    height: 10px;
+  }
+
+  .messages {
+    padding-block: 0.2em;
+  }
+
+  .message {
+    padding-block: 0.1em 0.45em;
+  }
+
+  .lines {
+    padding: 0.25em 0.4em;
+  }
+
+  .line {
+    min-height: 1.35em;
+  }
+}

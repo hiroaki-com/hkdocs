@@ -8,6 +8,8 @@ video_asset: "/video/sql-quiz-book-promo-v3-answer-en-1x1-dark.mp4"
 
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import SqlJoin from '@site/src/components/StoryFigures/SqlJoin';
 
 <div style={{ textAlign: 'center', marginBottom: '32px' }}>
   <video
@@ -88,10 +90,16 @@ It is that the way the data changes shape on its way to the final number is hard
 
 ### Where Did That One Customer Go?
 
+<ScrollStory title="Where Did That One Customer Go?" Figure={SqlJoin}>
+<ScrollStep id="tables">
+
 Consider a simple example.
 
 `users` contains two people, Alice and Bob.  
 `orders` contains only Alice's paid order.
+
+</ScrollStep>
+<ScrollStep id="result">
 
 Intending to retrieve every user along with their paid orders, you write the following SQL.
 
@@ -109,6 +117,9 @@ Run this query and Alice appears, but Bob does not.
 
 It is tempting to think that since you used a LEFT JOIN, Bob should survive even without an order.
 
+</ScrollStep>
+<ScrollStep id="join">
+
 And in fact, he does survive — right up until the LEFT JOIN finishes.
 
 At that point, the table is conceptually in this state.
@@ -118,13 +129,22 @@ At that point, the table is conceptually in this state.
 | Alice | 101      | paid   |
 | Bob   | NULL     | NULL   |
 
+</ScrollStep>
+<ScrollStep id="where">
+
 Then the WHERE clause is evaluated.
 
 For Bob's row, `orders.status = 'paid'` does not evaluate to TRUE. A comparison involving NULL yields UNKNOWN, so the row cannot pass the WHERE clause and is removed.
 
+</ScrollStep>
+<ScrollStep id="fix">
+
 Looking only at the final result, you can see that Bob is missing.
 
 If all you want is to fix the error, you can simply memorize that the condition belongs in the ON clause.
+
+</ScrollStep>
+<ScrollStep id="trace">
 
 But in real work, the fix is not the only thing that matters.
 
@@ -134,6 +154,9 @@ That a comparison against NULL never became TRUE.
 And that, as a result, Bob's row was excluded.
 
 Once you understand that sequence of changes, you can reason from the same principle even when the conditions or the data change.
+
+</ScrollStep>
+</ScrollStory>
 
 And this distinction is not merely a piece of SQL trivia.
 

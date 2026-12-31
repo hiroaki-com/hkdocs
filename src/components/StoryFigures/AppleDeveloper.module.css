@@ -1,0 +1,122 @@
+/* ---------- 全体の流れ ---------- */
+
+.caption {
+  margin-bottom: 0.75em;
+}
+
+.caption strong {
+  color: var(--ink);
+}
+
+.prep {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.apply {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.merge {
+  display: block;
+  width: 100%;
+  height: 12px;
+}
+
+.merge path {
+  fill: none;
+  stroke: var(--rule);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.merge path[data-lit='true'] {
+  stroke: var(--ink);
+}
+
+/* ---------- 番号・住所の出し先 ---------- */
+
+.tree {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tree > li {
+  margin: 0;
+}
+
+:not(li) > .tree > li + li {
+  margin-top: 1em;
+}
+
+.tree .tree > li {
+  position: relative;
+  padding-left: 2em;
+}
+
+.tree .tree > li::before,
+.tree .tree > li::after {
+  position: absolute;
+  left: 0.5em;
+  border: 0 solid var(--rule);
+  content: '';
+}
+
+/* 縦線。最後の枝だけ横線の位置で止める */
+.tree .tree > li::before {
+  top: 0;
+  bottom: 0;
+  border-left-width: 1px;
+}
+
+.tree .tree > li:last-child::before {
+  bottom: auto;
+  height: 1em;
+}
+
+.tree .tree > li::after {
+  top: 1em;
+  width: 1em;
+  border-top-width: 1px;
+}
+
+.leaf {
+  display: block;
+  padding-block: 0.25em;
+}
+
+.leaf[data-lit='true'] {
+  color: var(--accent);
+}
+
+.comment {
+  font-size: 0.92em;
+}
+
+/* 狭い画面では本文を読む余白を残すため、図を低く詰める */
+@media (max-width: 996px) {
+  .caption {
+    margin-bottom: 0.3em;
+  }
+
+  .prep,
+  .apply {
+    gap: 4px;
+  }
+
+  .merge {
+    height: 6px;
+  }
+
+  :not(li) > .tree > li + li {
+    margin-top: 0.3em;
+  }
+
+  .leaf {
+    padding-block: 0.15em;
+  }
+}

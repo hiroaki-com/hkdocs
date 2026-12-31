@@ -7,6 +7,8 @@ description: "Docusaurus v3 の i18n 導入時に発生したクライアント�
 
 import ShareButtons from '@site/src/components/ShareButtons';
 import GitHubStarLink from '@site/src/components/GitHubStarLink';
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import ServePrune from '@site/src/components/StoryFigures/ServePrune';
 
 <GitHubStarLink repo="hiroaki-com/hkdocs" showSupportButton />
 
@@ -51,11 +53,17 @@ i18n設定後、ローカルでの本番ビルド確認 (`pnpm build` + `pnpm se
 
 それぞれの問題を段階的に切り分け、原因を特定していきました。
 
+<ScrollStory title="2. 原因の特定と解決策" Figure={ServePrune}>
+<ScrollStep id="routing">
+
 #### 2.1. 問題1（ルーティング崩壊）の解決
 
 *   **原因**:
     根本原因は、**ローカル確認用サーバーのSPA（シングルページアプリケーション）対応不足**でした。
     当時使用していた `serve` パッケージのデフォルト設定では、Docusaurusが生成する `/docs/intro/` のような「きれいなURL（Pretty URL）」を正しく処理できず、内部的に `.../index.html` へリクエストをフォールバックさせる機能が働いていませんでした。これにより、クライアントサイドのReact RouterがURLを解釈する前にサーバーが404を返してしまい、ルーティングシステム全体が崩壊していました。
+
+</ScrollStep>
+<ScrollStep id="server">
 
 *   **解決策**:
     ローカル確認用サーバーを、SPAモードを標準でサポートする `http-server` に変更しました。
@@ -74,12 +82,18 @@ i18n設定後、ローカルでの本番ビルド確認 (`pnpm build` + `pnpm se
         }
         ```
 
+</ScrollStep>
+<ScrollStep id="pruned">
+
 #### 2.2. 問題2（コンテナ起動失敗）の解決
 
 *   **原因**:
     皮肉なことに、問題1の対策として導入した `http-server` が、この問題の直接的な原因でした。根本は、**依存関係の不適切な分類**にありました。
 
     `http-server` を `devDependencies`（開発時依存）としてインストールしたため、本番用 `Dockerfile` 内で実行される `pnpm prune --prod` コマンドによって削除されてしまっていました。その結果、本番コンテナ内には `http-server` が存在せず、起動コマンド `pnpm run serve` を実行できずにコンテナが即座に終了していたのです。
+
+</ScrollStep>
+<ScrollStep id="moved">
 
 *   **解決策**:
     `http-server` を `dependencies`（本番時依存）に移動させ、本番環境でも利用できるようにしました。
@@ -97,7 +111,13 @@ i18n設定後、ローカルでの本番ビルド確認 (`pnpm build` + `pnpm se
         pnpm remove serve
         ```
 
+</ScrollStep>
+<ScrollStep id="running">
+
 これらの修正により、コンテナは正常にポート8080で起動し、Cloud Runのデプロイが成功裏に完了しました。
+
+</ScrollStep>
+</ScrollStory>
 
 ### 3. 改善後の開発・デプロイフロー
 

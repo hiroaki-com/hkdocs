@@ -1,0 +1,132 @@
+.story {
+  --navbar-offset: var(--ifm-navbar-height);
+  margin-block: 1.5rem 2.5rem;
+}
+
+/* ナビは下へスクロールすると隠れる（hideOnScroll）。隠れている間は、その高さの分だけ図を上に詰める */
+:global(body):has(:global(.navbar[class*='navbarHidden'])) .story {
+  --navbar-offset: 0px;
+}
+
+.story[data-figure='shown'] .figure {
+  position: sticky;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  color: var(--ifm-heading-color);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  border-bottom: 1px solid var(--ifm-color-emphasis-300);
+}
+
+.toggle {
+  flex: none;
+  min-width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--ifm-color-emphasis-700);
+  font-family: var(--ifm-font-family-monospace);
+  font-size: 1.1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toggle:hover {
+  color: var(--ifm-font-color-base);
+}
+
+.story[data-figure='hidden'] .toggle {
+  font-size: 0.9rem;
+}
+
+.story[data-figure='shown'] .step {
+  padding-left: 1rem;
+  border-left: 2px solid transparent;
+  transition: border-color 150ms ease-out;
+}
+
+.step + .step {
+  margin-top: 2rem;
+}
+
+.step > :first-child {
+  margin-top: 0;
+}
+
+.step > :last-child {
+  margin-bottom: 0;
+}
+
+.story[data-figure='shown'] .step[data-active='true'] {
+  border-left-color: var(--ifm-color-primary);
+}
+
+@media (min-width: 997px) {
+  /* 図を使う記事だけ左の記事一覧を隠し、本文を中央に置く。一覧ページでは truncate より後の図が描画されないので影響しない */
+  :global(.blog-wrapper):has(.story) aside:global(.col--3) {
+    display: none;
+  }
+
+  :global(.blog-wrapper):has(.story) :global(.col.col--7) {
+    flex: 0 1 860px;
+    margin-inline: auto;
+  }
+
+  .story[data-figure='shown'] {
+    --story-width: min(1120px, 100vw - 4rem);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 3rem;
+    width: var(--story-width);
+    margin-inline: calc((100% - var(--story-width)) / 2);
+  }
+
+  .figure {
+    grid-area: 1 / 2;
+    align-self: start;
+    top: calc(var(--navbar-offset) + 1rem);
+  }
+
+  .steps {
+    grid-area: 1 / 1;
+  }
+}
+
+@media (max-width: 996px) {
+  .story[data-figure='shown'] .figure {
+    top: var(--navbar-offset);
+    z-index: 1;
+    margin-bottom: 1.25rem;
+    padding-block: 0.25rem 0.5rem;
+    background: var(--ifm-background-color);
+    border-bottom: 1px solid var(--ifm-color-emphasis-200);
+  }
+
+  .story[data-figure='shown'] .step {
+    padding-left: 0.75rem;
+  }
+
+  .header {
+    margin-bottom: 0.4rem;
+    font-size: 12px;
+  }
+
+  /* 見出しへのリンクで開いたとき、固定表示の図に見出しが隠れないようにする */
+  .story[data-figure='shown'] .step :is(h2, h3, h4) {
+    scroll-margin-top: calc(var(--ifm-navbar-height) + var(--figure-height, 16rem) + 0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story[data-figure='shown'] .step {
+    transition: none;
+  }
+}

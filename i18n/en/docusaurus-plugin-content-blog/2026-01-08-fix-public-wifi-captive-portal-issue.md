@@ -5,6 +5,9 @@ tags: [mac, network, troubleshooting]
 description: "What a captive portal is and how to fix its login page not appearing on public WiFi. Clear saved WiFi history on Mac and iPhone to restore smooth authentication."
 ---
 
+import ScrollStory, { ScrollStep } from '@site/src/components/ScrollStory';
+import WifiLoginFigure from '@site/src/components/StoryFigures/WifiLogin';
+
 ### 1. Introduction
 
 Have you ever tried connecting to public WiFi at a café or hotel, only to find that the authentication screen (captive portal) takes forever to appear, or doesn't show up at all?
@@ -30,16 +33,29 @@ Based on my personal experience, this article explains how to organize and delet
 
 ### 3. The Issue and the Cause
 
+<ScrollStory title="3. The Issue and the Cause" Figure={WifiLoginFigure}>
+<ScrollStep id="portal">
+
 #### What is a Captive Portal?
 A **Captive Portal** is the authentication web page that automatically appears when you connect to a public WiFi network, asking you to agree to terms of service or log in. You cannot access the internet until you complete authentication on this screen.
 
+</ScrollStep>
+<ScrollStep id="problem">
+
 #### The Problem
 Sometimes this screen fails to load, or takes a very long time to appear. As a result, no matter how many times you reconnect to the WiFi, you remain offline.
+
+</ScrollStep>
+<ScrollStep id="lookup">
 
 #### Main Cause
 This delay or failure is often caused by a large amount of WiFi connection history saved on your device.
 
 *   **Processing Delay:** When connecting to WiFi, your device compares the current signal against a list of all network information (SSIDs) it has ever connected to. If this history contains dozens of networks, the matching process creates a load, causing the request to call up the authentication screen to time out.
+
+</ScrollStep>
+<ScrollStep id="duplicate">
+
 *   **Confusion from Duplicate Networks:** If multiple SSIDs with similar names are saved for the same facility, the device may not know which one to connect to, leading to repeated connection failures.
     ```
     Example: Networks connected to at a shopping mall in the past
@@ -49,7 +65,14 @@ This delay or failure is often caused by a large amount of WiFi connection histo
     ↓
     The device attempts to connect using the wrong network information and fails authentication.
     ```
+
+</ScrollStep>
+<ScrollStep id="tidy">
+
 By organizing your history, you prevent these delays and confusion on the device side, promoting a smoother connection.
+
+</ScrollStep>
+</ScrollStory>
 
 ### 4. Solution: Deleting WiFi History (Mac)
 

@@ -315,6 +315,12 @@ a[class*='cardContainer_'] p[class*='cardDescription_'] {
   }
 }
 
+/* --- Footer --- */
+/* Infima がスマホ幅で width: max-content を指定するため、長いリンクが折り返されず画面からはみ出す */
+.footer__link-item {
+  max-width: 100%;
+}
+
 /*
  * 4. Navbar Icon Links
  * -------------------------------------------------------------------------- */
